@@ -17,6 +17,7 @@ templates/new_service/terraform/application/vendor/
 cluster/terraform_kubernetes/vendor/modules/aks
 airbyte/terraform/vendor/modules/aks
 custom_domains/terraform/infrastructure/vendor/
+custom_domains/terraform/environment_domains/vendor/
 
 # macOS files
 .DS_Store
