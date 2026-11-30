@@ -7,6 +7,7 @@ OUTPUT_FILE="${1:-azure-devops-agent-ip-ranges.json}"
 # Regions that can contain Microsoft-hosted agents for your ADO geography.
 # Adjust these for your Azure DevOps organisation's geography.
 REGIONS=(
+    "centralfrance"
     "uksouth"
     "ukwest"
 )
