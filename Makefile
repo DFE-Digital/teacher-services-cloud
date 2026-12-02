@@ -144,6 +144,19 @@ domains-infra-plan: domains-infra-init
 domains-infra-apply: domains-infra-init
 	terraform -chdir=custom_domains/terraform/infrastructure apply -var-file config/${CONFIG}.tfvars.json ${AUTO_APPROVE}
 
+domains-init: domains-composed-variables set-azure-account
+	rm -rf custom_domains/terraform/environment_domains/vendor/modules/domains
+	git -c advice.detachedHead=false clone --depth=1 --single-branch --branch ${TERRAFORM_MODULES_TAG} https://github.com/DFE-Digital/terraform-modules.git custom_domains/terraform/environment_domains/vendor/modules/domains
+
+	terraform -chdir=custom_domains/terraform/environment_domains init -upgrade -reconfigure \
+	-backend-config=config/${CONFIG}_backend.tfvars
+
+domains-plan: domains-init  # make dev domains-plan
+	terraform -chdir=custom_domains/terraform/environment_domains plan -var-file config/${CONFIG}.tfvars.json
+
+domains-apply: domains-init # make dev domains-apply
+	terraform -chdir=custom_domains/terraform/environment_domains apply -var-file config/${CONFIG}.tfvars.json ${AUTO_APPROVE}
+
 get-cluster-credentials: cluster-composed-variables set-azure-account ## make <config> get-cluster-credentials [ENVIRONMENT=<clusterX>]
 	az aks get-credentials --overwrite-existing -g ${RESOURCE_GROUP_NAME} -n ${RESOURCE_PREFIX}-tsc-${ENVIRONMENT}${CLONE_STRING}-aks
 	kubelogin convert-kubeconfig -l $(if ${AAD_LOGIN_METHOD},${AAD_LOGIN_METHOD},azurecli)
