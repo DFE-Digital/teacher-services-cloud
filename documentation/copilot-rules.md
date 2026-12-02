@@ -5,7 +5,7 @@ These rules apply to every Copilot session started in this repo.
 ## Safety
 
 1. **Production is read-only: treat it as a safe zone.** Anything in production (cluster, namespace, subscription, Key Vault, database, workflow) allows read-only commands only: `get`, `list`, `describe`, `logs`, `show`, and `terraform plan` (a plan takes a state lock but changes no resources). Never apply, edit, delete, scale, restart, exec, rotate secrets or run anything that writes. State "PRODUCTION" in capitals before each production command. If you are unsure a command is read-only, treat it as a write and stop. Production changes go only through reviewed PRs and the pipeline.
-2. Check the kube context before any `kubectl` command. It is often production.
+2. **Get cluster access from this repo.** Run `make <env> get-cluster-credentials` from the root of `teacher-services-cloud` (for example `make test get-cluster-credentials CONFIRM_TEST=yes`) before any `kubectl` command, then check the kube context with `kubectl config current-context`. It is often production. Getting production credentials only changes your local kubeconfig, so it is allowed, but follow rule 1 for every command after it.
 3. Test against your own PR's review app, never a shared environment.
 4. Do not bypass required reviews.
 

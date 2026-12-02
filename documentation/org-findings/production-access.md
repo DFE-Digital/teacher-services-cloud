@@ -13,15 +13,19 @@ The current context is often production. Pass `--context` or check `kubectl conf
 
 ## Access
 
-A production plan needs PIM-activated cluster RBAC. Check first with `kubectl get pods -n <namespace>`. If it is forbidden:
+Get credentials from the root of this repo. The target runs `az account set`, then `az aks get-credentials --overwrite-existing` and `kubelogin convert-kubeconfig`. Run `az login` first, because the Makefile does not log in.
 
 ```shell
-az login
-az aks get-credentials -g <rg> -n <cluster> --overwrite-existing
-kubelogin convert-kubeconfig -l azurecli
+make test get-cluster-credentials CONFIRM_TEST=yes
+make platform-test get-cluster-credentials CONFIRM_PLATFORM_TEST=yes
+make production get-cluster-credentials CONFIRM_PRODUCTION=yes
+make development get-cluster-credentials ENVIRONMENT=cluster1
+make test clone get-cluster-credentials CONFIRM_TEST=yes   # only while a clone cluster exists
 ```
 
-Terraform is not the cause. This changes the kube context, so switch back afterwards.
+This overwrites your local kube context, so check it afterwards and switch back when you are done.
+
+A production plan needs PIM-activated cluster RBAC. Check first with `kubectl get pods -n <namespace>`. If it is forbidden, activate PIM, then run the production command above again. Terraform is not the cause.
 
 ## Key Vault
 
