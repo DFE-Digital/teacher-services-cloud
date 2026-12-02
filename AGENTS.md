@@ -4,6 +4,7 @@ This repo is the cluster layer for Teacher Services on Azure AKS, and also the s
 
 At the start of every session, read these and follow them:
 
+- `documentation/cluster-overview.md`: Terraform roots, environments, `make` commands and CI/CD for this repo.
 - `documentation/copilot-rules.md`: the team rules. They always apply.
 - `documentation/org-findings/`: confirmed cross-service facts. When you confirm a new one, tell the user and offer to add it through a PR.
 
