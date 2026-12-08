@@ -12,9 +12,9 @@ The Service Requests Dashboard provides a comprehensive view of HTTP request met
   - 🟢 Green: 2xx (Success)
   - 🟡 Yellow: 4xx (Client Errors)
   - 🔴 Red: 5xx (Server Errors)
-- **Time Range**: Default last 1 hour, easily adjustable
+- **Time Range**: Default last 3 hours, easily adjustable
 - **Auto-refresh**: 30-second refresh interval
-- **Filtering**: Filter by service/ingress and namespace
+- **Filtering**: Filter by service
 
 ## Dashboard Location
 
@@ -41,27 +41,15 @@ Dynamically generated panels, one per service/ingress, showing:
 ### Service Filter
 - **Variable**: `$service`
 - **Type**: Multi-select dropdown
-- **Source**: Auto-populated from `nginx_ingress_controller_requests` metric labels
+- **Source**: Auto-populated from the `service` label of the `traefik_service_requests_total` metric. Traefik builds it as `<namespace>-<ingress>-<host>-<service>-<port>@kubernetesingressnginx`, so the namespace is part of the value.
 - **Default**: All services
-- **Usage**: Select specific services to focus the dashboard view
-
-### Namespace Filter
-- **Variable**: `$namespace`
-- **Type**: Multi-select dropdown
-- **Source**: Auto-populated from `nginx_ingress_controller_requests` metric labels
-- **Default**: All namespaces
-- **Usage**: Filter by Kubernetes namespace (e.g., BAT, CPD, GIT services)
+- **Usage**: Select specific services to focus the dashboard view. Review and PR apps are excluded.
 
 ## Prometheus Queries
 
-### All Services Overview
-```promql
-sum(rate(nginx_ingress_controller_requests{namespace!=""}[$__rate_interval])) by (status)
-```
-
 ### Per-Service Metrics
 ```promql
-sum(rate(nginx_ingress_controller_requests{ingress="$service"}[$__rate_interval])) by (status)
+sum(increase(traefik_service_requests_total{service=~"$service", code=~"2.."}[$__interval]))
 ```
 
 ## Use Cases
@@ -78,7 +66,7 @@ sum(rate(nginx_ingress_controller_requests{ingress="$service"}[$__rate_interval]
 
 ### Service Line Analysis
 If the dashboard becomes resource-intensive, you can:
-1. Use the namespace filter to focus on specific service lines (BAT, CPD, GIT)
+1. Use the service filter to focus on specific services
 2. Create separate dashboards per service line by duplicating and modifying the dashboard
 3. Adjust the time range to reduce query load
 
@@ -118,7 +106,7 @@ kubectl rollout restart deployment/grafana -n monitoring
 If performance becomes an issue:
 
 1. **Increase Refresh Interval**: Change from 30s to 1m or higher
-2. **Reduce Time Range**: Use shorter default time ranges (30m instead of 1h)
+2. **Reduce Time Range**: Use shorter default time ranges (30m instead of 3h)
 3. **Split by Service Line**: Create separate dashboards:
    - `service-requests-bat.json` (BAT services only)
    - `service-requests-cpd.json` (CPD services only)
@@ -129,22 +117,21 @@ To create service-line specific dashboards:
 # Copy the base dashboard
 cp service-requests-dashboard.json service-requests-bat.json
 
-# Edit the JSON and add namespace filter to queries:
-# Change: nginx_ingress_controller_requests{ingress="$service"}
-# To: nginx_ingress_controller_requests{ingress="$service", namespace=~".*bat.*"}
+# Edit the JSON and filter the service label by namespace prefix:
+# Change: traefik_service_requests_total{service=~"$service"}
+# To: traefik_service_requests_total{service=~"$service", service=~"bat-.*"}
 ```
 
 ## Troubleshooting
 
 ### No Data Displayed
-- Verify Prometheus is scraping nginx-ingress-controller metrics
+- Verify Prometheus is scraping Traefik metrics (`traefik_service_requests_total`)
 - Check that services have active traffic
-- Confirm nginx-ingress-controller is deployed and running
+- Confirm Traefik is deployed and running in the `traefik` namespace
 
 ### Missing Services
 - Services appear in the dropdown only if they have received requests
-- Check the nginx-ingress-controller is properly configured for the service
-- Verify the service has an Ingress resource defined
+- Check the service has an Ingress resource defined
 
 ### Performance Issues
 - Reduce the number of selected services
@@ -155,22 +142,21 @@ cp service-requests-dashboard.json service-requests-bat.json
 ## Related Documentation
 
 - [Monitoring](monitoring.md) - Overall monitoring strategy
-- [Nginx Ingress Controller Dashboard](../cluster/terraform_kubernetes/config/dashboards/nginx-ingress-controller.json) - Original ingress-level dashboard
+- [Traefik Kubernetes Dashboard](../cluster/terraform_kubernetes/config/dashboards/traefik-kubernetes.json) - Official Traefik controller dashboard
 - [Grafana Configuration](../cluster/terraform_kubernetes/grafana.tf) - Terraform configuration
 
 ## Metrics Reference
 
-The dashboard uses the `nginx_ingress_controller_requests` metric which provides:
+The dashboard uses the `traefik_service_requests_total` metric which provides:
 
 - **Labels**:
-  - `ingress`: Name of the ingress/service
-  - `namespace`: Kubernetes namespace
-  - `status`: HTTP status code (200, 404, 500, etc.)
+  - `service`: Traefik service, `<namespace>-<ingress>-<host>-<service>-<port>@kubernetesingressnginx`
+  - `code`: HTTP status code (200, 404, 500, etc.)
   - `method`: HTTP method (GET, POST, etc.)
-  - `host`: Request host header
+  - `protocol`: Request protocol
 
 - **Metric Type**: Counter
-- **Collection**: Prometheus via nginx-ingress-controller exporter
+- **Collection**: Prometheus scrape of the Traefik pods
 - **Retention**: Subject to Thanos retention policy (see [Monitoring](monitoring.md))
 
 ## Future Enhancements

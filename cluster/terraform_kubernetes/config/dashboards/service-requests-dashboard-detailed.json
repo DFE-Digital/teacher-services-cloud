@@ -106,7 +106,7 @@
             "uid": "P5DCFC7561CCDE821"
           },
           "editorMode": "code",
-          "expr": "(sum(\n  rate(\n    nginx_ingress_controller_requests{\n      status!~\"[4-5].*\",\n      ingress=~\"$ingress\",\n      namespace=~\"$namespace\"\n    }[${__range_s}s]\n  )\n)\n/\nsum(\n  rate(\n    nginx_ingress_controller_requests{\n      ingress=~\"$ingress\",\n      namespace=~\"$namespace\"\n    }[${__range_s}s]\n  )\n)) * 100",
+          "expr": "(sum(\n  rate(\n    traefik_service_requests_total{\n      code!~\"[4-5]..\",\n      service=~\"$service\"\n    }[${__range_s}s]\n  )\n)\n/\nsum(\n  rate(\n    traefik_service_requests_total{\n      service=~\"$service\"\n    }[${__range_s}s]\n  )\n)) * 100",
           "legendFormat": "__auto",
           "range": true,
           "refId": "A"
@@ -180,7 +180,7 @@
             "uid": "P5DCFC7561CCDE821"
           },
           "editorMode": "code",
-          "expr": "sum(increase(nginx_ingress_controller_requests{ingress=~\"$ingress\", namespace=~\"$namespace\"}[$__interval]))",
+          "expr": "sum(increase(traefik_service_requests_total{service=~\"$service\"}[$__interval]))",
           "format": "time_series",
           "interval": "5m",
           "legendFormat": "__auto",
@@ -256,7 +256,7 @@
             "uid": "P5DCFC7561CCDE821"
           },
           "editorMode": "code",
-          "expr": "sum(increase(nginx_ingress_controller_requests{status=~\"2.*\", ingress=~\"$ingress\", namespace=~\"$namespace\"}[$__interval])) or vector(0)",
+          "expr": "sum(increase(traefik_service_requests_total{code=~\"2..\", service=~\"$service\"}[$__interval])) or vector(0)",
           "format": "time_series",
           "interval": "5m",
           "legendFormat": "__auto",
@@ -332,7 +332,7 @@
             "uid": "P5DCFC7561CCDE821"
           },
           "editorMode": "code",
-          "expr": "sum(increase(nginx_ingress_controller_requests{status=~\"3.*\", ingress=~\"$ingress\", namespace=~\"$namespace\"}[$__interval])) or vector(0)",
+          "expr": "sum(increase(traefik_service_requests_total{code=~\"3..\", service=~\"$service\"}[$__interval])) or vector(0)",
           "format": "time_series",
           "interval": "5m",
           "legendFormat": "__auto",
@@ -408,7 +408,7 @@
             "uid": "P5DCFC7561CCDE821"
           },
           "editorMode": "code",
-          "expr": "sum(increase(nginx_ingress_controller_requests{status=~\"4.*\", ingress=~\"$ingress\", namespace=~\"$namespace\"}[$__interval])) or vector(0)",
+          "expr": "sum(increase(traefik_service_requests_total{code=~\"4..\", service=~\"$service\"}[$__interval])) or vector(0)",
           "format": "time_series",
           "interval": "5m",
           "legendFormat": "__auto",
@@ -484,7 +484,7 @@
             "uid": "P5DCFC7561CCDE821"
           },
           "editorMode": "code",
-          "expr": "sum(increase(nginx_ingress_controller_requests{status=~\"5.*\", ingress=~\"$ingress\", namespace=~\"$namespace\"}[$__interval])) or vector(0)",
+          "expr": "sum(increase(traefik_service_requests_total{code=~\"5..\", service=~\"$service\"}[$__interval])) or vector(0)",
           "format": "time_series",
           "interval": "5m",
           "legendFormat": "__auto",
@@ -595,7 +595,7 @@
             "uid": "P5DCFC7561CCDE821"
           },
           "editorMode": "code",
-          "expr": "sum(rate(nginx_ingress_controller_requests{ingress=~\"$ingress\", namespace=~\"$namespace\"}[$__interval]))",
+          "expr": "sum(rate(traefik_service_requests_total{service=~\"$service\"}[$__interval]))",
           "format": "time_series",
           "interval": "2m",
           "legendFormat": "req/s",
@@ -766,10 +766,10 @@
             "uid": "P5DCFC7561CCDE821"
           },
           "editorMode": "code",
-          "expr": "sum(increase(nginx_ingress_controller_requests{ingress=~\"$ingress\", namespace=~\"$namespace\"}[$__interval])) by (status)",
+          "expr": "sum(increase(traefik_service_requests_total{service=~\"$service\"}[$__interval])) by (code)",
           "format": "time_series",
           "interval": "2m",
-          "legendFormat": "HTTP {{status}}",
+          "legendFormat": "HTTP {{code}}",
           "range": true,
           "refId": "A"
         }
@@ -861,7 +861,7 @@
             "uid": "P5DCFC7561CCDE821"
           },
           "editorMode": "code",
-          "expr": "sum(increase(nginx_ingress_controller_requests{ingress=~\"$ingress\", namespace=~\"$namespace\"}[$__interval])) by (method)",
+          "expr": "sum(increase(traefik_service_requests_total{service=~\"$service\"}[$__interval])) by (method)",
           "format": "time_series",
           "interval": "2m",
           "legendFormat": "{{method}}",
@@ -960,7 +960,7 @@
             "uid": "P5DCFC7561CCDE821"
           },
           "editorMode": "code",
-          "expr": "sum(rate(nginx_ingress_controller_request_size_sum{ingress=~\"$ingress\", namespace=~\"$namespace\"}[$__interval])) / sum(rate(nginx_ingress_controller_request_size_count{ingress=~\"$ingress\", namespace=~\"$namespace\"}[$__interval]))",
+          "expr": "sum(rate(traefik_service_requests_bytes_total{service=~\"$service\"}[$__interval])) / sum(rate(traefik_service_requests_total{service=~\"$service\"}[$__interval]))",
           "legendFormat": "Avg Request Size",
           "refId": "A",
           "format": "time_series",
@@ -972,7 +972,7 @@
             "uid": "P5DCFC7561CCDE821"
           },
           "editorMode": "code",
-          "expr": "sum(rate(nginx_ingress_controller_response_size_sum{ingress=~\"$ingress\", namespace=~\"$namespace\"}[$__interval])) / sum(rate(nginx_ingress_controller_response_size_count{ingress=~\"$ingress\", namespace=~\"$namespace\"}[$__interval]))",
+          "expr": "sum(rate(traefik_service_responses_bytes_total{service=~\"$service\"}[$__interval])) / sum(rate(traefik_service_requests_total{service=~\"$service\"}[$__interval]))",
           "legendFormat": "Avg Response Size",
           "refId": "B",
           "format": "time_series",
@@ -1000,7 +1000,7 @@
         "type": "prometheus",
         "uid": "P5DCFC7561CCDE821"
       },
-      "description": "Latency percentiles (P50, P75, P90, P95, P99) for the selected ingress, excluding 404/500/304/499 status codes",
+      "description": "Latency percentiles (P50, P75, P90, P95, P99) for the selected service, excluding 404/500/304/499 status codes",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -1211,7 +1211,7 @@
             "uid": "P5DCFC7561CCDE821"
           },
           "editorMode": "code",
-          "expr": "histogram_quantile(\n  0.99,\n  sum by (le)(\n    rate(\n      nginx_ingress_controller_request_duration_seconds_bucket{\n        status!~\"404|500|304|499\",\n        ingress=~\"$ingress\",\n        namespace=~\"$namespace\"\n      }[$__interval]\n    )\n  )\n)",
+          "expr": "histogram_quantile(\n  0.99,\n  sum by (le)(\n    rate(\n      traefik_service_request_duration_seconds_bucket{\n        code!~\"404|500|304|499\",\n        service=~\"$service\"\n      }[$__interval]\n    )\n  )\n)",
           "format": "time_series",
           "interval": "5m",
           "legendFormat": "P99",
@@ -1223,7 +1223,7 @@
             "uid": "P5DCFC7561CCDE821"
           },
           "editorMode": "code",
-          "expr": "histogram_quantile(\n  0.95,\n  sum by (le)(\n    rate(\n      nginx_ingress_controller_request_duration_seconds_bucket{\n        status!~\"404|500|304|499\",\n        ingress=~\"$ingress\",\n        namespace=~\"$namespace\"\n      }[$__interval]\n    )\n  )\n)",
+          "expr": "histogram_quantile(\n  0.95,\n  sum by (le)(\n    rate(\n      traefik_service_request_duration_seconds_bucket{\n        code!~\"404|500|304|499\",\n        service=~\"$service\"\n      }[$__interval]\n    )\n  )\n)",
           "format": "time_series",
           "hide": false,
           "interval": "5m",
@@ -1236,7 +1236,7 @@
             "uid": "P5DCFC7561CCDE821"
           },
           "editorMode": "code",
-          "expr": "histogram_quantile(\n  0.9,\n  sum by (le)(\n    rate(\n      nginx_ingress_controller_request_duration_seconds_bucket{\n        status!~\"404|500|304|499\",\n        ingress=~\"$ingress\",\n        namespace=~\"$namespace\"\n      }[$__interval]\n    )\n  )\n)",
+          "expr": "histogram_quantile(\n  0.9,\n  sum by (le)(\n    rate(\n      traefik_service_request_duration_seconds_bucket{\n        code!~\"404|500|304|499\",\n        service=~\"$service\"\n      }[$__interval]\n    )\n  )\n)",
           "format": "time_series",
           "hide": false,
           "interval": "5m",
@@ -1249,7 +1249,7 @@
             "uid": "P5DCFC7561CCDE821"
           },
           "editorMode": "code",
-          "expr": "histogram_quantile(\n  0.75,\n  sum by (le)(\n    rate(\n      nginx_ingress_controller_request_duration_seconds_bucket{\n        status!~\"404|500|304|499\",\n        ingress=~\"$ingress\",\n        namespace=~\"$namespace\"\n      }[$__interval]\n    )\n  )\n)",
+          "expr": "histogram_quantile(\n  0.75,\n  sum by (le)(\n    rate(\n      traefik_service_request_duration_seconds_bucket{\n        code!~\"404|500|304|499\",\n        service=~\"$service\"\n      }[$__interval]\n    )\n  )\n)",
           "format": "time_series",
           "hide": false,
           "interval": "5m",
@@ -1262,7 +1262,7 @@
             "uid": "P5DCFC7561CCDE821"
           },
           "editorMode": "code",
-          "expr": "histogram_quantile(\n  0.5,\n  sum by (le)(\n    rate(\n      nginx_ingress_controller_request_duration_seconds_bucket{\n        status!~\"404|500|304|499\",\n        ingress=~\"$ingress\",\n        namespace=~\"$namespace\"\n      }[$__interval]\n    )\n  )\n)",
+          "expr": "histogram_quantile(\n  0.5,\n  sum by (le)(\n    rate(\n      traefik_service_request_duration_seconds_bucket{\n        code!~\"404|500|304|499\",\n        service=~\"$service\"\n      }[$__interval]\n    )\n  )\n)",
           "format": "time_series",
           "hide": false,
           "interval": "5m",
@@ -1364,7 +1364,7 @@
             "uid": "P5DCFC7561CCDE821"
           },
           "editorMode": "code",
-          "expr": "sum by (le)(\n  increase(\n    nginx_ingress_controller_request_duration_seconds_bucket{\n      status!~\"404|500|304|499\",\n      namespace=~\"$namespace\",\n      ingress=~\"$ingress\"\n    }[$__interval]\n  )\n)",
+          "expr": "sum by (le)(\n  increase(\n    traefik_service_request_duration_seconds_bucket{\n      code!~\"404|500|304|499\",\n      service=~\"$service\"\n    }[$__interval]\n  )\n)",
           "format": "time_series",
           "hide": false,
           "interval": "5m",
@@ -1519,10 +1519,10 @@
             "uid": "P5DCFC7561CCDE821"
           },
           "editorMode": "code",
-          "expr": "sum(increase(nginx_ingress_controller_requests{status=~\"[4-5].*\", ingress=~\"$ingress\", namespace=~\"$namespace\"}[$__interval])) by (status)",
+          "expr": "sum(increase(traefik_service_requests_total{code=~\"[4-5]..\", service=~\"$service\"}[$__interval])) by (code)",
           "format": "time_series",
           "interval": "2m",
-          "legendFormat": "HTTP {{status}}",
+          "legendFormat": "HTTP {{code}}",
           "range": true,
           "refId": "A"
         }
@@ -1617,7 +1617,7 @@
             "uid": "P5DCFC7561CCDE821"
           },
           "editorMode": "code",
-          "expr": "sum(rate(nginx_ingress_controller_requests{status=~\"[4-5].*\", ingress=~\"$ingress\", namespace=~\"$namespace\"}[$__interval])) by (method)",
+          "expr": "sum(rate(traefik_service_requests_total{code=~\"[4-5]..\", service=~\"$service\"}[$__interval])) by (method)",
           "format": "time_series",
           "interval": "2m",
           "legendFormat": "{{method}}",
@@ -1724,7 +1724,7 @@
               },
               "editorMode": "code",
               "exemplar": false,
-              "expr": "sum by (status, method)(\n  increase(\n    nginx_ingress_controller_requests{\n      ingress=~\"$ingress\",\n      namespace=~\"$namespace\"\n    }[$__range]\n  )\n)",
+              "expr": "sum by (code, method)(\n  increase(\n    traefik_service_requests_total{\n      service=~\"$service\"\n    }[$__range]\n  )\n)",
               "format": "table",
               "instant": true,
               "legendFormat": "__auto",
@@ -1745,11 +1745,11 @@
                   "Time": 2,
                   "Value": 3,
                   "method": 0,
-                  "status": 1
+                  "code": 1
                 },
                 "renameByName": {
                   "method": "Method",
-                  "status": "Status",
+                  "code": "Status",
                   "Value": "Count"
                 }
               }
@@ -1767,7 +1767,7 @@
   "schemaVersion": 41,
   "tags": [
     "ingress",
-    "nginx",
+    "traefik",
     "requests",
     "services",
     "detailed"
@@ -1775,37 +1775,6 @@
   "templating": {
     "list": [
       {
-        "current": {
-          "text": "kube-.*|.*-system|monitoring|default",
-          "value": "kube-.*|.*-system|monitoring|default"
-        },
-        "description": "",
-        "hide": 2,
-        "label": "namespace_filter",
-        "name": "namespace_filter",
-        "query": "kube-.*|.*-system|monitoring|default",
-        "skipUrlSync": true,
-        "type": "constant"
-      },
-      {
-        "current": {
-          "text": ".*(-review-|-pr-).*",
-          "value": ".*(-review-|-pr-).*"
-        },
-        "hide": 2,
-        "label": "service_filter",
-        "name": "service_filter",
-        "options": [
-          {
-            "selected": true,
-            "text": ".*(-review-|-pr-).*",
-            "value": ".*(-review-|-pr-).*"
-          }
-        ],
-        "query": ".*(-review-|-pr-).*\n",
-        "type": "custom"
-      },
-      {
         "allowCustomValue": false,
         "current": {
           "text": "",
@@ -1815,43 +1784,16 @@
           "type": "prometheus",
           "uid": "P5DCFC7561CCDE821"
         },
-        "definition": "label_values(nginx_ingress_controller_requests{namespace!~\"$namespace_filter\", namespace!~\"$service_filter\"}, namespace)",
+        "definition": "label_values(traefik_service_requests_total,service)",
         "hide": 0,
         "includeAll": false,
-        "label": "Namespace",
+        "label": "Service",
         "multi": false,
-        "name": "namespace",
+        "name": "service",
         "options": [],
         "query": {
           "qryType": 1,
-          "query": "label_values(nginx_ingress_controller_requests{namespace!~\"$namespace_filter\", namespace!~\"$service_filter\"}, namespace)",
-          "refId": "PrometheusVariableQueryEditor-VariableQuery"
-        },
-        "refresh": 1,
-        "regex": "",
-        "sort": 1,
-        "type": "query"
-      },
-      {
-        "allowCustomValue": false,
-        "current": {
-          "text": "",
-          "value": ""
-        },
-        "datasource": {
-          "type": "prometheus",
-          "uid": "P5DCFC7561CCDE821"
-        },
-        "definition": "label_values(nginx_ingress_controller_requests{namespace=~\"$namespace\"}, ingress)",
-        "hide": 0,
-        "includeAll": false,
-        "label": "Ingress",
-        "multi": false,
-        "name": "ingress",
-        "options": [],
-        "query": {
-          "qryType": 1,
-          "query": "label_values(nginx_ingress_controller_requests{namespace=~\"$namespace\"}, ingress)",
+          "query": "label_values(traefik_service_requests_total,service)",
           "refId": "PrometheusVariableQueryEditor-VariableQuery"
         },
         "refresh": 2,

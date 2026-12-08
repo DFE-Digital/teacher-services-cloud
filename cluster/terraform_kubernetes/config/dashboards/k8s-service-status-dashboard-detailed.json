@@ -137,7 +137,7 @@
             {
               "editorMode": "code",
               "exemplar": false,
-              "expr": "sum by (namespace) (\n  kube_pod_status_ready{\n    namespace=\"default\",\n    condition=\"true\"\n  }\n)",
+              "expr": "sum by (namespace) (\n  kube_pod_status_ready{\n    namespace=\"traefik\",\n    condition=\"true\"\n  }\n)",
               "format": "table",
               "instant": true,
               "legendFormat": "__auto",
@@ -214,7 +214,7 @@
             {
               "editorMode": "code",
               "exemplar": false,
-              "expr": "sum(rate(nginx_ingress_controller_requests{namespace=~\"$namespace\"}[2m]))",
+              "expr": "sum(rate(traefik_service_requests_total{service=~\"^(${namespace:regex})-.*@.*\"}[2m]))",
               "format": "table",
               "instant": true,
               "legendFormat": "__auto",
@@ -222,7 +222,7 @@
               "refId": "A"
             }
           ],
-          "title": "NGINX Controller – Requests/Sec (total)",
+          "title": "Traefik Controller – Requests/Sec (total)",
           "type": "gauge"
         },
         {
@@ -364,7 +364,7 @@
             {
               "editorMode": "code",
               "exemplar": false,
-              "expr": "sum by (namespace, ingress, service) (\n  rate(\n    nginx_ingress_controller_requests{\n      namespace=~\"$namespace\",\n      service=~\"$service\"\n    }[5m]\n  )\n)\n",
+              "expr": "sum by (service) (\n  rate(\n    traefik_service_requests_total{\n      service=~\"^(${namespace:regex})-.*-(${service:regex})-[^-]+@.*\"\n    }[5m]\n  )\n)\n",
               "format": "table",
               "instant": true,
               "legendFormat": "__auto",
@@ -372,7 +372,7 @@
               "refId": "A"
             }
           ],
-          "title": "Nginx- traffic received",
+          "title": "Traefik traffic received",
           "transformations": [
             {
               "id": "sortBy",
@@ -677,7 +677,7 @@
             {
               "editorMode": "code",
               "exemplar": false,
-              "expr": "sum by (namespace, ingress, service, status, status_text, severity) (\n\n  label_replace(\n    label_replace(\n      rate(nginx_ingress_controller_requests{namespace=~\"$namespace\", service=~\"$service\", status=~\"5..\"}[5m]),\n      \"status_text\", \"SERVER ERROR\", \"status\", \".*\"\n    ),\n    \"severity\", \"1\", \"status\", \".*\"\n  )\n\n  or\n\n  label_replace(\n    label_replace(\n      rate(nginx_ingress_controller_requests{namespace=~\"$namespace\", service=~\"$service\",status=~\"4..\"}[5m]),\n      \"status_text\", \"CLIENT ERROR\", \"status\", \".*\"\n    ),\n    \"severity\", \"2\", \"status\", \".*\"\n  )\n\n  or\n\n  label_replace(\n    label_replace(\n      rate(nginx_ingress_controller_requests{namespace=~\"$namespace\",service=~\"$service\", status=~\"3..\"}[5m]),\n      \"status_text\", \"REDIRECT\", \"status\", \".*\"\n    ),\n    \"severity\", \"3\", \"status\", \".*\"\n  )\n\n  or\n\n  label_replace(\n    label_replace(\n      rate(nginx_ingress_controller_requests{namespace=~\"$namespace\",service=~\"$service\", status=~\"2..\"}[5m]),\n      \"status_text\", \"OK\", \"status\", \".*\"\n    ),\n    \"severity\", \"4\", \"status\", \".*\"\n  )\n)\n",
+              "expr": "sum by (service, code, status_text, severity) (\n\n  label_replace(\n    label_replace(\n      rate(traefik_service_requests_total{service=~\"^(${namespace:regex})-.*-(${service:regex})-[^-]+@.*\", code=~\"5..\"}[5m]),\n      \"status_text\", \"SERVER ERROR\", \"code\", \".*\"\n    ),\n    \"severity\", \"1\", \"code\", \".*\"\n  )\n\n  or\n\n  label_replace(\n    label_replace(\n      rate(traefik_service_requests_total{service=~\"^(${namespace:regex})-.*-(${service:regex})-[^-]+@.*\", code=~\"4..\"}[5m]),\n      \"status_text\", \"CLIENT ERROR\", \"code\", \".*\"\n    ),\n    \"severity\", \"2\", \"code\", \".*\"\n  )\n\n  or\n\n  label_replace(\n    label_replace(\n      rate(traefik_service_requests_total{service=~\"^(${namespace:regex})-.*-(${service:regex})-[^-]+@.*\", code=~\"3..\"}[5m]),\n      \"status_text\", \"REDIRECT\", \"code\", \".*\"\n    ),\n    \"severity\", \"3\", \"code\", \".*\"\n  )\n\n  or\n\n  label_replace(\n    label_replace(\n      rate(traefik_service_requests_total{service=~\"^(${namespace:regex})-.*-(${service:regex})-[^-]+@.*\", code=~\"2..\"}[5m]),\n      \"status_text\", \"OK\", \"code\", \".*\"\n    ),\n    \"severity\", \"4\", \"code\", \".*\"\n  )\n)\n",
               "format": "table",
               "instant": true,
               "legendFormat": "__auto",
@@ -685,7 +685,7 @@
               "refId": "A"
             }
           ],
-          "title": "Per-Ingress Traffic",
+          "title": "Per-Service Traffic",
           "transformations": [
             {
               "id": "sortBy",
@@ -726,7 +726,7 @@
                   "namespace": 0,
                   "service": 1,
                   "severity": 7,
-                  "status": 3,
+                  "code": 3,
                   "status_text": 4
                 },
                 "renameByName": {
@@ -872,7 +872,7 @@
             {
               "editorMode": "code",
               "exemplar": false,
-              "expr": "histogram_quantile(\n  0.95,\n  sum by (le, namespace, ingress, service)(\n    rate(nginx_ingress_controller_request_duration_seconds_bucket{namespace=~\"$namespace\", service=~\"$service\"}[5m])\n  )\n)\n",
+              "expr": "histogram_quantile(\n  0.95,\n  sum by (le, service)(\n    rate(traefik_service_request_duration_seconds_bucket{service=~\"^(${namespace:regex})-.*-(${service:regex})-[^-]+@.*\"}[5m])\n  )\n)\n",
               "format": "table",
               "instant": true,
               "legendFormat": "__auto",
@@ -880,7 +880,7 @@
               "refId": "A"
             }
           ],
-          "title": "Ingress Latency",
+          "title": "Service Latency",
           "transformations": [
             {
               "id": "sortBy",
@@ -918,7 +918,7 @@
           "type": "table"
         }
       ],
-      "title": "Nginx Controller",
+      "title": "Traefik Controller",
       "type": "row"
     },
     {

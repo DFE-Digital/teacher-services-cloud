@@ -15,10 +15,11 @@
       }
     ]
   },
-  "description": "Service Requests Dashboard - Replacement for PaaS dashboard showing HTTP request counts by status (2xx, 4xx, 5xx) per service",
+  "description": "Service Requests Dashboard - showing HTTP request counts by status (2xx, 3xx, 4xx, 5xx) per service",
   "editable": true,
   "fiscalYearStartMonth": 0,
   "graphTooltip": 1,
+  "id": 14,
   "links": [],
   "panels": [
     {
@@ -26,47 +27,51 @@
         "type": "prometheus",
         "uid": "P5DCFC7561CCDE821"
       },
-      "description": "HTTP request rate by individual status code over time. Stacked bars show distribution of 200, 301, 302, 404, 500, 503 responses.",
+      "description": "HTTP request count by status class over time. Stacked bars show distribution of 2xx, 3xx, 4xx and 5xx responses.",
       "fieldConfig": {
         "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
           "custom": {
-            "drawStyle": "bars",
-            "lineInterpolation": "linear",
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
             "barAlignment": 0,
-            "lineWidth": 1,
+            "barWidthFactor": 0.6,
+            "drawStyle": "bars",
             "fillOpacity": 80,
             "gradientMode": "none",
-            "spanNulls": false,
-            "showPoints": "never",
-            "pointSize": 5,
-            "stacking": {
-              "mode": "normal",
-              "group": "A"
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
             },
-            "axisPlacement": "auto",
-            "axisLabel": "",
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
             "scaleDistribution": {
               "type": "linear"
             },
-            "hideFrom": {
-              "tooltip": false,
-              "viz": false,
-              "legend": false
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "normal"
             },
             "thresholdsStyle": {
               "mode": "off"
             }
-          },
-          "color": {
-            "mode": "palette-classic"
           },
           "mappings": [],
           "thresholds": {
             "mode": "absolute",
             "steps": [
               {
-                "color": "green",
-                "value": null
+                "color": "green"
               }
             ]
           },
@@ -167,27 +172,28 @@
       },
       "gridPos": {
         "h": 10,
-        "w": 12,
+        "w": 24,
         "x": 0,
         "y": 0
       },
       "id": 2,
+      "maxPerRow": 2,
       "options": {
-        "tooltip": {
-          "mode": "multi",
-          "sort": "none"
-        },
         "legend": {
-          "showLegend": true,
+          "calcs": [],
           "displayMode": "list",
           "placement": "right",
-          "calcs": []
+          "showLegend": true
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "none"
         }
       },
+      "pluginVersion": "11.6.5",
       "repeat": "service",
       "repeatDirection": "h",
-      "maxPerRow": 2,
-      "pluginVersion": "9.0.0",
       "targets": [
         {
           "datasource": {
@@ -195,11 +201,11 @@
             "uid": "P5DCFC7561CCDE821"
           },
           "editorMode": "code",
-          "expr": "sum(increase(nginx_ingress_controller_requests{namespace=~\"$namespace\", ingress=~\"$service\", status=\"200\"}[$__interval])) or vector(0)",
-          "legendFormat": "200",
-          "range": true,
+          "expr": "sum(increase(traefik_service_requests_total{service=~\"$service\", code=~\"2..\"}[$__interval])) or vector(0)",
           "interval": "5m",
           "intervalFactor": 1,
+          "legendFormat": "2xx",
+          "range": true,
           "refId": "A"
         },
         {
@@ -208,11 +214,11 @@
             "uid": "P5DCFC7561CCDE821"
           },
           "editorMode": "code",
-          "expr": "sum(increase(nginx_ingress_controller_requests{namespace=~\"$namespace\", ingress=~\"$service\", status=\"301\"}[$__interval])) or vector(0)",
-          "legendFormat": "301",
-          "range": true,
+          "expr": "sum(increase(traefik_service_requests_total{service=~\"$service\", code=~\"3..\"}[$__interval])) or vector(0)",
           "interval": "5m",
           "intervalFactor": 1,
+          "legendFormat": "3xx",
+          "range": true,
           "refId": "B"
         },
         {
@@ -221,11 +227,11 @@
             "uid": "P5DCFC7561CCDE821"
           },
           "editorMode": "code",
-          "expr": "sum(increase(nginx_ingress_controller_requests{namespace=~\"$namespace\", ingress=~\"$service\", status=\"302\"}[$__interval])) or vector(0)",
-          "legendFormat": "302",
-          "range": true,
+          "expr": "sum(increase(traefik_service_requests_total{service=~\"$service\", code=~\"4..\"}[$__interval])) or vector(0)",
           "interval": "5m",
           "intervalFactor": 1,
+          "legendFormat": "4xx",
+          "range": true,
           "refId": "C"
         },
         {
@@ -234,120 +240,75 @@
             "uid": "P5DCFC7561CCDE821"
           },
           "editorMode": "code",
-          "expr": "sum(increase(nginx_ingress_controller_requests{namespace=~\"$namespace\", ingress=~\"$service\", status=\"404\"}[$__interval])) or vector(0)",
-          "legendFormat": "404",
-          "range": true,
+          "expr": "sum(increase(traefik_service_requests_total{service=~\"$service\", code=~\"5..\"}[$__interval])) or vector(0)",
           "interval": "5m",
           "intervalFactor": 1,
+          "legendFormat": "5xx",
+          "range": true,
           "refId": "D"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "P5DCFC7561CCDE821"
-          },
-          "editorMode": "code",
-          "expr": "sum(increase(nginx_ingress_controller_requests{namespace=~\"$namespace\", ingress=~\"$service\", status=\"500\"}[$__interval])) or vector(0)",
-          "legendFormat": "500",
-          "range": true,
-          "interval": "5m",
-          "intervalFactor": 1,
-          "refId": "E"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "P5DCFC7561CCDE821"
-          },
-          "editorMode": "code",
-          "expr": "sum(increase(nginx_ingress_controller_requests{namespace=~\"$namespace\", ingress=~\"$service\", status=\"503\"}[$__interval])) or vector(0)",
-          "legendFormat": "503",
-          "range": true,
-          "interval": "5m",
-          "intervalFactor": 1,
-          "refId": "F"
         }
       ],
       "title": "$service",
       "type": "timeseries"
     }
   ],
+  "preload": false,
   "refresh": "30s",
-  "schemaVersion": 38,
-  "style": "dark",
-  "tags": ["nginx", "ingress", "requests", "services"],
+  "schemaVersion": 41,
+  "tags": [
+    "traefik",
+    "ingress",
+    "requests",
+    "services"
+  ],
   "templating": {
     "list": [
       {
         "allValue": ".*",
         "current": {
-          "selected": false,
-          "text": "",
-          "value": ""
+          "text": "All",
+          "value": "$__all"
         },
         "datasource": {
           "type": "prometheus",
           "uid": "P5DCFC7561CCDE821"
         },
-        "definition": "label_values(nginx_ingress_controller_requests, namespace)",
-        "hide": 0,
-        "includeAll": true,
-        "multi": true,
-        "name": "namespace",
-        "options": [],
-        "query": {
-          "query": "label_values(nginx_ingress_controller_requests, namespace)",
-          "refId": "PrometheusVariableQueryEditor-VariableQuery"
-        },
-        "refresh": 2,
-        "regex": "^(?!.*-review-)(?!.*-pr-).*$",
-        "skipUrlSync": false,
-        "sort": 1,
-        "type": "query"
-      },
-      {
-        "allValue": ".*",
-        "current": {
-          "selected": true,
-          "text": [
-            "All"
-          ],
-          "value": [
-            "$__all"
-          ]
-        },
-        "datasource": {
-          "type": "prometheus",
-          "uid": "P5DCFC7561CCDE821"
-        },
-        "definition": "label_values(nginx_ingress_controller_requests{namespace=~\"$namespace\"}, ingress)",
-        "hide": 0,
+        "definition": "label_values(traefik_service_requests_total,service)",
         "includeAll": true,
         "multi": true,
         "name": "service",
         "options": [],
         "query": {
-          "query": "label_values(nginx_ingress_controller_requests{namespace=~\"$namespace\"}, ingress)",
+          "qryType": 1,
+          "query": "label_values(traefik_service_requests_total,service)",
           "refId": "PrometheusVariableQueryEditor-VariableQuery"
         },
         "refresh": 2,
         "regex": "^(?!.*-review-)(?!.*-pr-).*$",
-        "skipUrlSync": false,
         "sort": 1,
         "type": "query"
       }
     ]
   },
   "time": {
-    "from": "now-1h",
+    "from": "now-3h",
     "to": "now"
   },
   "timepicker": {
-    "refresh_intervals": ["10s", "30s", "1m", "5m", "15m", "30m", "1h", "2h", "1d"]
+    "refresh_intervals": [
+      "10s",
+      "30s",
+      "1m",
+      "5m",
+      "15m",
+      "30m",
+      "1h",
+      "2h",
+      "1d"
+    ]
   },
   "timezone": "browser",
   "title": "Service Requests Dashboard",
   "uid": "service-requests-dashboard",
-  "version": 1,
-  "weekStart": ""
+  "version": 5
 }

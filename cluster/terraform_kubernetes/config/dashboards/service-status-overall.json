@@ -109,7 +109,7 @@
             "uid": "P5DCFC7561CCDE821"
           },
           "editorMode": "code",
-          "expr": "sum(\n  increase(\n    nginx_ingress_controller_requests{\n      namespace=~\"$namespace\",\n      service=~\"$service\",\n      status=~\"4..|5..\"\n    }[$__range]\n  )\n) or vector(0)\n",
+          "expr": "sum(\n  increase(\n    traefik_service_requests_total{\n      service=~\"^(${namespace:regex})-.*-(${service:regex})-[^-]+@.*\",\n      code=~\"4..|5..\"\n    }[$__range]\n  )\n) or vector(0)\n",
           "legendFormat": "__auto",
           "range": true,
           "refId": "A"
@@ -176,7 +176,7 @@
       "targets": [
         {
           "editorMode": "code",
-          "expr": "sum(\n  increase(\n    nginx_ingress_controller_requests{\n      namespace=~\"$namespace\",\n      service=~\"$service\",\n      status!~\"4..|5..\"\n    }[$__range]\n  )\n) or vector(0)\n",
+          "expr": "sum(\n  increase(\n    traefik_service_requests_total{\n      service=~\"^(${namespace:regex})-.*-(${service:regex})-[^-]+@.*\",\n      code!~\"4..|5..\"\n    }[$__range]\n  )\n) or vector(0)\n",
           "legendFormat": "__auto",
           "range": true,
           "refId": "A"
