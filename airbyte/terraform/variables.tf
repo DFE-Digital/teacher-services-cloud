@@ -53,6 +53,12 @@ variable "azure_sku_name" {
   default = "B_Standard_B1ms"
 }
 
+variable "postgres_server_version" {
+  description = "PostgreSQL major version for the Airbyte Flexible Servers"
+  type        = number
+  default     = 18
+}
+
 # variable "cluster_configuration_map" {
 #   type = object({
 #     resource_group_name = string,
@@ -103,17 +109,6 @@ locals {
     var.cluster_short : # pt,ts or pd
     var.environment     # cluster1, cluster2, etc
   )
-
-  pg16 = [
-    "bat-qa",
-    "bat-staging",
-    "di-test",
-    "tra-development",
-    "tra-test",
-    "bat-production",
-    "di-production",
-    "tra-production"
-  ]
 
   airbyte_release_names = {
     for ns in var.airbyte_namespaces :
