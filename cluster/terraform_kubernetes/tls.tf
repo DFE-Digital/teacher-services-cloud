@@ -48,7 +48,7 @@ resource "kubernetes_secret_v1" "kube_cert_secret_traefik" {
 
   metadata {
     name      = "cert-secret-traefik"
-    namespace = "traefik"
+    namespace = kubernetes_namespace.default_list["traefik"].metadata[0].name
   }
 
   data = {
