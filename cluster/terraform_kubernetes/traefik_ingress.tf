@@ -5,7 +5,7 @@ resource "helm_release" "traefik-ingress" {
   repository = "https://traefik.github.io/charts"
   chart      = "traefik"
   version    = var.traefik_ingress_version
-  namespace  = "traefik"
+  namespace  = kubernetes_namespace.default_list["traefik"].metadata[0].name
   values = [
     file("${path.module}/config/traefik/${var.config}.values.yaml")
   ]
@@ -32,6 +32,8 @@ resource "helm_release" "traefik-ingress" {
     type  = "string"
   }
 
+  # The pods mount this secret, and the chart uses it as the default TLS certificate
+  depends_on = [kubernetes_secret_v1.kube_cert_secret_traefik]
 }
 
 resource "azurerm_public_ip" "ingress-public-ip-traefik" {
