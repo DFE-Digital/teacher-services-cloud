@@ -1,3 +1,29 @@
+locals {
+  xrealip_plugin_dir = "${path.module}/config/traefik/plugins/xrealip"
+
+  # Files of github.com/jeppestaerk/traefik-xff-to-xrealip v0.1.3, loaded by the chart into a ConfigMap
+  xrealip_plugin_source = { for f in [".traefik.yml", "go.mod", "main.go", "LICENSE"] : f => file("${local.xrealip_plugin_dir}/${f}") }
+
+  xrealip_local_plugin_values = yamlencode({
+    deployment = {
+      # Traefik reads the plugin at start. The chart does not restart the pods when the ConfigMap changes, so this checksum does.
+      podAnnotations = {
+        "checksum/xrealip-plugin" = sha256(jsonencode(local.xrealip_plugin_source))
+      }
+    }
+    experimental = {
+      localPlugins = {
+        xrealip = {
+          type       = "inlinePlugin"
+          moduleName = "github.com/jeppestaerk/traefik-xff-to-xrealip"
+          mountPath  = "/plugins-local/src/github.com/jeppestaerk/traefik-xff-to-xrealip"
+          source     = local.xrealip_plugin_source
+        }
+      }
+    }
+  })
+}
+
 resource "helm_release" "traefik-ingress" {
   count = var.enable_traefik ? 1 : 0
 
@@ -6,9 +32,11 @@ resource "helm_release" "traefik-ingress" {
   chart      = "traefik"
   version    = var.traefik_ingress_version
   namespace  = kubernetes_namespace.default_list["traefik"].metadata[0].name
-  values = [
-    file("${path.module}/config/traefik/${var.config}.values.yaml")
-  ]
+  # The local plugin is only used in development and platform-test for now. The other environments still use experimental.plugins.
+  values = concat(
+    [file("${path.module}/config/traefik/${var.config}.values.yaml")],
+    contains(["development", "platform-test"], var.config) ? [local.xrealip_local_plugin_values] : []
+  )
 
   # set {
   #   name  = "service.spec.externalTrafficPolicy"

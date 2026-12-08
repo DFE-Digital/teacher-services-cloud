@@ -197,8 +197,3 @@ updateStrategy:  # @schema additionalProperties: false
 
 experimental:
   abortOnPluginFailure: true
-  plugins:
-    xrealip:
-      moduleName: "github.com/jeppestaerk/traefik-xff-to-xrealip"
-      version: "v0.1.3"
-      hash: "f082961cd3f0ac0ce65182fc7604296355c20b5aa042d633bfe677c3a8bbd011"
