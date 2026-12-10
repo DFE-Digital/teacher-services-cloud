@@ -16,16 +16,16 @@ help() {
    echo "Script to connect to a k8 backing service via an app service"
    echo
    echo "Syntax:"
-   echo "   konduit [-a|-c|-h|-q|-x|-i file-name|-p postgres-var|-m sqlserver-var|-r redis-var|-e auth-mode|-s server-name|-t timeout|-n namespace] app-name -- command [args]"
+   echo "   konduit [-a|-c|-h|-q|-v|-x|-i file-name|-p postgres-var|-m sqlserver-var|-r redis-var|-e auth-mode|-s server-name|-t timeout|-n namespace] app-name -- command [args]"
    echo "      Connect to the default database for app-name"
    echo
-   echo "or konduit [-a|-c|-h|-q|-x|-i file-name|-p postgres-var|-m sqlserver-var|-r redis-var|-e auth-mode|-s server-name|-t timeout|-n namespace] -b db-name app-name -- command [args]"
+   echo "or konduit [-a|-c|-h|-q|-v|-x|-i file-name|-p postgres-var|-m sqlserver-var|-r redis-var|-e auth-mode|-s server-name|-t timeout|-n namespace] -b db-name app-name -- command [args]"
    echo "      Connect to database 'db-name' using URL and credentials from app-name"
    echo
-   echo "or konduit [-a|-c|-h|-q|-x|-i file-name|-p postgres-var|-m sqlserver-var|-r redis-var|-e auth-mode|-s server-name|-t timeout|-n namespace] -u 'connection-string' app-name -- command [args]"
+   echo "or konduit [-a|-c|-h|-q|-v|-x|-i file-name|-p postgres-var|-m sqlserver-var|-r redis-var|-e auth-mode|-s server-name|-t timeout|-n namespace] -u 'connection-string' app-name -- command [args]"
    echo "      Connect using the supplied database URL or SQL Server connection string"
    echo
-   echo "or konduit [-a|-c|-h|-q|-x|-i file-name|-m sqlserver-var|-r redis-var|-e auth-mode|-t timeout|-n namespace] -d keyvault-db-name -k key-vault app-name -- command [args]"
+   echo "or konduit [-a|-c|-h|-q|-v|-x|-i file-name|-m sqlserver-var|-r redis-var|-e auth-mode|-t timeout|-n namespace] -d keyvault-db-name -k key-vault app-name -- command [args]"
    echo "      Connect to a specific database from app-name"
    echo "      Requires a secret containing the DB URL in the specified Azure KV,"
    echo "      with name {keyvault-db-name}-database-url"
@@ -40,7 +40,7 @@ help() {
    echo "   -e auth-mode      SQL Server authentication mode: sql or entra. Default: auto-detect from connection string."
    echo "   -i file-name      Input file for SQL commands. Supports psql and sqlcmd; use -c for gzip-compressed files."
    echo "                     For psql, known Konduit banners in the leading blank/comment preamble are removed with a warning."
-   echo "                     SQL errors are not suppressed; use -q when exporting backups to avoid capturing banners."
+   echo "                     SQL errors are not suppressed; quiet mode is the default for clean backup output."
    echo "   -k key-vault      Key vault that holds the Azure secret containing the DB URL."
    echo "                     The secret {db-name}-database-url must exist in this vault,"
    echo "                     and contain a full connection URL or SQL Server connection string."
@@ -50,7 +50,8 @@ help() {
    echo "   -m sqlserver-var  Variable for SQL Server connection string [defaults to SQLSERVER_CONNECTION_STRING]"
    echo "                     Only valid for command sqlcmd"
    echo "                     With -x, searches envFrom Secrets/ConfigMaps and reports available setting names if missing."
-   echo "   -q                Quiet mode. Do not echo informational messages"
+   echo "   -q                Quiet mode. Default; do not echo informational messages"
+   echo "   -v                Verbose mode. Echo informational messages to stderr"
    echo "   -r redis-var      Variable for redis cache [defaults to REDIS_URL if not set]"
    echo "                     Only valid for command redis-cli"
    echo "   -s server-name    Override server name. Postgres only, used to access PTR server. Hostname without .postgres.database.azure.com suffix."
@@ -81,13 +82,13 @@ help() {
 init_setup() {
    if [ "${RUNCMD}" != "psql" ] && [ "${RUNCMD}" != "pg_dump" ] && [ "${RUNCMD}" != "pg_restore" ] && [ "${RUNCMD}" != "redis-cli" ] && [ "${RUNCMD}" != "sqlcmd" ]; then
       echo
-      echo "Error: invalid command ${RUNCMD}"
+      echo "Error: invalid command ${RUNCMD}" >&2
       echo "Only valid commands are psql, pg_dump, pg_restore, redis-cli or sqlcmd"
       help
       exit 1
    fi
    if [ "${RUNCMD}" = "sqlcmd" ] && ! command -v sqlcmd >/dev/null 2>&1; then
-      echo "Error: sqlcmd is required for SQL Server connections. Install Microsoft's sqlcmd command-line tool."
+      echo "Error: sqlcmd is required for SQL Server connections. Install Microsoft's sqlcmd command-line tool." >&2
       exit 1
    fi
    if [ -z "${Timeout:-}" ]; then
@@ -108,11 +109,11 @@ init_setup() {
    fi
    # If an input file is given, check it exists and is readable
    if [ -n "${Inputfile:-}" ] && [ ! -r "${Inputfile}" ]; then
-      echo "Error: invalid input file"
+      echo "Error: invalid input file" >&2
       exit 1
    fi
    if [ -n "${CompressedInput:-}" ] && [ -z "${Inputfile:-}" ]; then
-      echo "Error: -c requires an input file specified with -i"
+      echo "Error: -c requires an input file specified with -i" >&2
       exit 1
    fi
    # Settings dependant on AKS or Azure backing service
@@ -138,7 +139,7 @@ init_setup() {
    fi
    # Set default Quiet var if not set
    if [ -z "${Quiet:-}" ]; then
-      Quiet="False"
+      Quiet="True"
    fi
    # Get the deployment namespace
    if [[ -z "${NAMESPACE:-}" ]]; then
@@ -231,13 +232,13 @@ init_setup() {
 EOF
 )
       if [ "${Quiet}" != "True" ]; then
-         echo "Using app ${INSTANCE} to connect to database for ${OLDINST}"
+         echo "Using app ${INSTANCE} to connect to database for ${OLDINST}" >&2
       fi
       echo ${PODJSON} | kubectl -n ${NAMESPACE} create -f - >/dev/null
       sleep 5
    else
       if [ "${Quiet}" != "True" ]; then
-         echo "Using app ${INSTANCE} to connect to database"
+         echo "Using app ${INSTANCE} to connect to database" >&2
       fi
    fi
 }
@@ -246,7 +247,7 @@ check_instance() {
    INSTANCE=$(echo "${INSTANCE}" | tr '[:upper:]' '[:lower:]')
    # Lets check the container exists and we can connect to it first
    if ! kubectl -n "${NAMESPACE}" exec -i deployment/"${INSTANCE}" -- echo > /dev/null; then
-      echo "Error: Container does not exist or connection cannot be established"
+      echo "Error: Container does not exist or connection cannot be established" >&2
       exit 1
    fi
 }
@@ -302,7 +303,7 @@ set_db_psql() {
       DB_HOSTNAME=${ServerName}.postgres.database.azure.com
    fi
    if [ -z "${ORIG_URL:-}" ] || [ -z "${DB_URL:-}" ] || [ -z "${DB_HOSTNAME:-}" ]; then
-      echo "Error: invalid DB settings"
+      echo "Error: invalid DB settings" >&2
       exit 1
    fi
 }
@@ -339,7 +340,7 @@ set_db_redis() {
       DB_URL=$(echo "${DB_URL}" | sed "s|[^/]*$|${DBName}|g")
    fi
    if [ -z "${ORIG_URL:-}" ] || [ -z "${DB_URL:-}" ] || [ -z "${DB_HOSTNAME:-}" ]; then
-      echo "Error: invalid DB settings"
+      echo "Error: invalid DB settings" >&2
       exit 1
    fi
 }
@@ -472,7 +473,7 @@ set_db_sqlserver() {
                ORIG_URL=$(printf '%s' "${SQL_CANDIDATES}" | jq -r '.[0].value')
             elif [ "${SQL_CANDIDATE_COUNT}" -gt 1 ]; then
                SQL_CANDIDATE_NAMES=$(printf '%s' "${SQL_CANDIDATES}" | jq -r '[.[].name] | join(", ")')
-               echo "Error: multiple SQL Server connection settings found: ${SQL_CANDIDATE_NAMES}. Specify one with -m."
+               echo "Error: multiple SQL Server connection settings found: ${SQL_CANDIDATE_NAMES}. Specify one with -m." >&2
                exit 1
             else
                load_sqlserver_envfrom
@@ -521,7 +522,7 @@ set_db_sqlserver() {
       exit 1
    fi
    if ! [[ "${PORT}" =~ ^[0-9]+$ ]] || [ "${PORT}" -lt 1 ] || [ "${PORT}" -gt 65535 ]; then
-      echo "Error: invalid SQL Server port in connection string"
+      echo "Error: invalid SQL Server port in connection string" >&2
       exit 1
    fi
    SQL_AUTH="${SQLAuth:-auto}"
@@ -533,11 +534,11 @@ set_db_sqlserver() {
       fi
    fi
    if [ "${SQL_AUTH}" != "sql" ] && [ "${SQL_AUTH}" != "entra" ]; then
-      echo "Error: SQL Server authentication mode must be 'sql' or 'entra'"
+      echo "Error: SQL Server authentication mode must be 'sql' or 'entra'" >&2
       exit 1
    fi
    if [ "${SQL_AUTH}" = "sql" ] && { [ -z "${DB_USER}" ] || [ -z "${DB_PASSWORD}" ]; }; then
-      echo "Error: SQL login authentication requires User ID and Password in the connection string"
+      echo "Error: SQL login authentication requires User ID and Password in the connection string" >&2
       exit 1
    fi
 }
@@ -575,14 +576,14 @@ run_psql() {
 }
 run_pgdump() {
    if [ "${#OTHERARGS[@]}" -eq 0 ]; then
-      echo "ERROR: Must supply arguments for pg_dump"
+      echo "ERROR: Must supply arguments for pg_dump" >&2
       exit 1
    fi
    pg_dump -d "$DB_URL" --no-password ${OTHERARGS[@]+"${OTHERARGS[@]}"}
 }
 run_pg_restore() {
    if [ "${#OTHERARGS[@]}" -eq 0 ]; then
-      echo "ERROR: Must supply arguments for pg_restore"
+      echo "ERROR: Must supply arguments for pg_restore" >&2
       exit 1
    fi
    pg_restore -d "$DB_URL" --no-password ${OTHERARGS[@]+"${OTHERARGS[@]}"}
@@ -622,6 +623,8 @@ run_sqlcmd() {
    fi
 }
 cleanup() {
+   local exit_status="${1:-$?}"
+   set +e
    unset DB_URL DB_HOSTNAME ORIG_URL
    pkill -15 -f "kubectl port-forward.*${LOCAL_PORT}"
    sleep 3 # let the port-forward finish
@@ -630,11 +633,11 @@ cleanup() {
    else
       kubectl -n "${NAMESPACE}" exec -i deployment/"${INSTANCE}" -- pkill -15 -f "nc -v -lk -p ${DEST_PORT}"
    fi
-   trap - EXIT
-   exit
+   trap - EXIT HUP TERM
+   exit "$exit_status"
 }
 # Get the options
-while getopts "ahcxqd:i:k:r:n:p:s:t:u:b:e:m:" option; do
+while getopts "ahcxqvd:i:k:r:n:p:s:t:u:b:e:m:" option; do
    case $option in
    a)
       AKS="True"
@@ -669,6 +672,9 @@ while getopts "ahcxqd:i:k:r:n:p:s:t:u:b:e:m:" option; do
    q)
       Quiet="True"
       ;;
+   v)
+      Quiet="False"
+      ;;
    r)
       Redis=$OPTARG
       ;;
@@ -689,7 +695,7 @@ while getopts "ahcxqd:i:k:r:n:p:s:t:u:b:e:m:" option; do
       exit
       ;;
    \?)
-      echo "Error: Invalid option"
+      echo "Error: Invalid option" >&2
       exit 1
       ;;
    esac
@@ -697,14 +703,14 @@ done
 shift "$((OPTIND - 1))"
 INSTANCE=${1:-}
 if [ -z "$INSTANCE" ]; then
-   echo "Error: Must provide instance name as parameter e.g. apply-qa, apply-review-1234"
+   echo "Error: Must provide instance name as parameter e.g. apply-qa, apply-review-1234" >&2
    help
    exit 1
 fi
 # $2 is --
 RUNCMD=${3:-}
 if [[ -z "$RUNCMD" ]]; then
-   echo "Error: missing command name"
+   echo "Error: missing command name" >&2
    help
    exit 1
 fi
@@ -713,7 +719,9 @@ OTHERARGS=("$@")
 ###
 ### Main
 ###
-trap 'cleanup >/dev/null 2>&1 || true' EXIT SIGHUP SIGTERM
+trap 'cleanup "$?" >/dev/null 2>&1' EXIT
+trap 'exit 129' HUP
+trap 'exit 143' TERM
 init_setup
 check_instance
 set_ports
