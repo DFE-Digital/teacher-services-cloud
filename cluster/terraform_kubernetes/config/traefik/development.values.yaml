@@ -51,7 +51,6 @@ ports:
       middlewares:
         # Block traffic to every service: uncomment ONE of these, see documentation/traefik-block-ip.md
         # - "traefik-block-all@kubernetescrd"
-        # - "traefik-allow-only@kubernetescrd"
         # - "traefik-deny-ip@kubernetescrd"
         - "traefik-blockmetrics@kubernetescrd"
         - "traefik-xrealip@kubernetescrd"
@@ -85,18 +84,6 @@ extraObjects:
       ipAllowList:
         sourceRange:
           - "127.0.0.1/32"
-  # Only these IPs get through, everyone else gets a 403
-  - apiVersion: traefik.io/v1alpha1
-    kind: Middleware
-    metadata:
-      name: "allow-only"
-    spec:
-      ipAllowList:
-        # Client IP is read from X-Forwarded-For. Check the depth in development before relying on it.
-        ipStrategy:
-          depth: 1
-        sourceRange:
-          - "127.0.0.1/32" # replace with the IPs/CIDRs to allow, e.g. the VPN
   # These IPs get a 403, everyone else gets through. Plugin loaded locally, see traefik_ingress.tf
   - apiVersion: traefik.io/v1alpha1
     kind: Middleware
