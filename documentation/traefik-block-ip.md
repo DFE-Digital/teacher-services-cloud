@@ -12,14 +12,42 @@ Traefik can block traffic to **all services in a cluster** from one place. Three
 
 ## How the client IP is found
 
-Traffic arrives via Azure Front Door, so the connection address is Front Door, not the user. The user's IP is in the `X-Forwarded-For` header, which Front Door appends to.
+Traffic normally arrives via Azure Front Door, so the connection address is Front Door, not the user. The user's IP is in the `X-Forwarded-For` header, which Front Door appends to.
 
-- `allow-only` uses `ipStrategy.depth: 1`, which reads the **last** `X-Forwarded-For` entry. A client cannot spoof this, because it is the entry added by the proxy in front of Traefik.
-- `deny-ip` checks **every** `X-Forwarded-For` entry and the connection address. If any one is denied, the request is blocked.
+- `allow-only` uses `ipStrategy.depth: 1`, which reads the **last** `X-Forwarded-For` entry. It does not look at the connection address, so a request with no `X-Forwarded-For` header is blocked even from an allowed IP (test B1).
+- `deny-ip` checks **every** `X-Forwarded-For` entry and the connection address. If any one is denied, the request is blocked, even if the header is spoofed (test A2).
 
-Verified locally against Traefik v3.7.1 (the version of the current chart): spoofed headers do not get past either middleware.
+**`allow-only` can be bypassed by a client that reaches Traefik directly.** Traefik trusts `X-Forwarded-For` (`forwardedHeaders.insecure: true`), so a client that skips Front Door can send `X-Forwarded-For: <allowed IP>` and get through (test B6). `allow-only` is only as strong as the rule that stops direct access to the Traefik public IP. Whether production restricts that has not been checked. `block-all` and `deny-ip` are not affected.
 
-Not yet verified: exactly what Front Door puts in `X-Forwarded-For`. Before relying on `allow-only` in production, confirm in development that the last entry is the real client IP.
+Not yet verified: exactly what Front Door puts in `X-Forwarded-For`. The tests below ran on `cluster3`, where DNS points straight at Traefik with no Front Door.
+
+## Test results
+
+Run on dev `cluster3` (Traefik chart 40.2.0, Traefik v3.7.1) against the welcome app, from public IP `208.127.46.239`. Middleware config was changed in `development.values.yaml` and applied with `make development terraform-kubernetes-apply ENVIRONMENT=cluster3`. "Other IP" means a request from a pod inside the cluster.
+
+| # | Middleware (config) | Request | Expected | Result |
+|---|---|---|---|---|
+| T1 | none | no `X-Forwarded-For` | 200 | 200 pass |
+| T2 | none | `X-Forwarded-For: 198.51.100.7` | 200 | 200 pass |
+| A1 | `deny-ip` [my IP] | no header (real source = my IP) | 403 | 403 pass |
+| A2 | `deny-ip` [my IP] | `X-Forwarded-For: 9.9.9.9` (spoof) | 403 | 403 pass |
+| A3 | `deny-ip` [my IP] | `X-Forwarded-For: <my IP>` | 403 | 403 pass |
+| A4 | `deny-ip` [my IP] | blocked response body | empty | 0 bytes pass |
+| A5 | `deny-ip` [my IP] | other IP | 200 | 200 pass |
+| B1 | `allow-only` [my IP] | no header | 403 (see note above) | 403 pass |
+| B2 | `allow-only` [my IP] | `X-Forwarded-For: <my IP>` | 200 | 200 pass |
+| B3 | `allow-only` [my IP] | `X-Forwarded-For: 9.9.9.9` | 403 | 403 pass |
+| B4 | `allow-only` [my IP] | `X-Forwarded-For: <my IP>, 9.9.9.9` | 403 | 403 pass |
+| B5 | `allow-only` [my IP] | `X-Forwarded-For: 9.9.9.9, <my IP>` | 200 | 200 pass |
+| B6 | `allow-only` [my IP] | other IP, `X-Forwarded-For: <my IP>` | 403 | **200 fail: spoofable, see above** |
+| C1 | `block-all` | no header | 403 | 403 pass |
+| C2 | `block-all` | `X-Forwarded-For: <my IP>` | 403 | 403 pass |
+| C3 | `block-all` | 5 Traefik pods stay Ready, 5 service endpoints | unchanged | unchanged pass |
+| C4 | `block-all` | Azure LB probe | not affected | probe is HTTP `:31542/healthz` (kube-proxy health-check node port, `externalTrafficPolicy: Local`), so Traefik middlewares cannot affect it pass |
+| D1 | all commented out (default) | no header | 200 | 200 pass |
+| D2 | all commented out (default) | `X-Forwarded-For: <my IP>` | 200 | 200 pass |
+
+Also checked on `cluster3`: the `traefik-local-plugin-denyip` ConfigMap exists, Traefik logs `Plugins loaded`, and the three middlewares exist after a normal apply with nothing enabled.
 
 ## Switch a block on
 
@@ -28,7 +56,6 @@ Not yet verified: exactly what Front Door puts in `X-Forwarded-For`. Before rely
 3. For `allow-only` or `deny-ip`, replace the placeholder `127.0.0.1` in the matching `extraObjects` entry with the IPs or CIDRs.
 4. Raise a PR and merge. `deploy-cluster.yml` applies to platform-test, test, then production in turn.
 5. Check: `kubectl -n traefik get middleware`, then `curl -I` a service with a header such as `X-Forwarded-For: <blocked ip>`.
-6. In development first, also check the Azure load balancer health probe stays healthy after enabling `block-all` or `allow-only` (the probe path is set in `traefik_ingress.tf`). This has not been verified.
 
 To use more than one at once (e.g. `deny-ip` and `allow-only`), uncomment each one.
 
@@ -42,7 +69,7 @@ The pipeline deploys one environment after another. For an emergency in one envi
 
 ## The vendored plugin
 
-The plugin files are in `cluster/terraform_kubernetes/config/traefik/plugins/denyip` (v1.3.0, Apache-2.0), unchanged from the upstream tag. `traefik_ingress.tf` loads them into a ConfigMap and Traefik loads them at start, so nothing is downloaded from GitHub at runtime. A checksum annotation restarts the Traefik pods when the files change. The first apply after this was added also rolled the Traefik pods in every environment (rolling update, see `updateStrategy` in the values files), even with no block enabled.
+The plugin files are in `cluster/terraform_kubernetes/config/traefik/plugins/denyip` (v1.3.0, Apache-2.0), unchanged from the upstream tag. `traefik_ingress.tf` loads `denyip.go`, `go.mod` and `.traefik.yml` into a ConfigMap and Traefik loads them at start, so nothing is downloaded from GitHub at runtime. `LICENSE` is kept in the directory but not loaded, because the chart's ConfigMap template cannot render its indentation. A checksum annotation restarts the Traefik pods when the files change. The first apply after this was added also rolled the Traefik pods in every environment (rolling update, see `updateStrategy` in the values files), even with no block enabled.
 
 To upgrade, replace `denyip.go`, `go.mod`, `.traefik.yml` and `LICENSE` with the files from the new upstream tag and update the version in the comment in `traefik_ingress.tf`.
 
