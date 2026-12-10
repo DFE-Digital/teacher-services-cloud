@@ -28,6 +28,7 @@ Not yet verified: exactly what Front Door puts in `X-Forwarded-For`. Before rely
 3. For `allow-only` or `deny-ip`, replace the placeholder `127.0.0.1` in the matching `extraObjects` entry with the IPs or CIDRs.
 4. Raise a PR and merge. `deploy-cluster.yml` applies to platform-test, test, then production in turn.
 5. Check: `kubectl -n traefik get middleware`, then `curl -I` a service with a header such as `X-Forwarded-For: <blocked ip>`.
+6. In development first, also check the Azure load balancer health probe stays healthy after enabling `block-all` or `allow-only` (the probe path is set in `traefik_ingress.tf`). This has not been verified.
 
 To use more than one at once (e.g. `deny-ip` and `allow-only`), uncomment each one.
 
@@ -41,7 +42,7 @@ The pipeline deploys one environment after another. For an emergency in one envi
 
 ## The vendored plugin
 
-The plugin files are in `cluster/terraform_kubernetes/config/traefik/plugins/denyip` (v1.3.0, Apache-2.0), unchanged from the upstream tag. `traefik_ingress.tf` loads them into a ConfigMap and Traefik loads them at start, so nothing is downloaded from GitHub at runtime. A checksum annotation restarts the Traefik pods when the files change.
+The plugin files are in `cluster/terraform_kubernetes/config/traefik/plugins/denyip` (v1.3.0, Apache-2.0), unchanged from the upstream tag. `traefik_ingress.tf` loads them into a ConfigMap and Traefik loads them at start, so nothing is downloaded from GitHub at runtime. A checksum annotation restarts the Traefik pods when the files change. The first apply after this was added also rolled the Traefik pods in every environment (rolling update, see `updateStrategy` in the values files), even with no block enabled.
 
 To upgrade, replace `denyip.go`, `go.mod`, `.traefik.yml` and `LICENSE` with the files from the new upstream tag and update the version in the comment in `traefik_ingress.tf`.
 
