@@ -25,8 +25,9 @@ locals {
 
   denyip_plugin_dir = "${path.module}/config/traefik/plugins/denyip"
 
-  # Files of github.com/kvncrw/denyip v1.3.0, loaded by the chart into a ConfigMap
-  denyip_plugin_source = { for f in [".traefik.yml", "go.mod", "denyip.go", "LICENSE"] : f => file("${local.denyip_plugin_dir}/${f}") }
+  # Files of github.com/kvncrw/denyip v1.3.0, loaded by the chart into a ConfigMap.
+  # LICENSE stays in the directory but is not loaded: its first line is indented, which breaks the chart's YAML block scalar.
+  denyip_plugin_source = { for f in [".traefik.yml", "go.mod", "denyip.go"] : f => file("${local.denyip_plugin_dir}/${f}") }
 
   denyip_local_plugin_values = yamlencode({
     deployment = {
