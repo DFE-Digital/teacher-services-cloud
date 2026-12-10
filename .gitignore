@@ -28,3 +28,7 @@ custom_domains/terraform/environment_domains/vendor/
 # Ignore csv and json files generated in Alerting scripts
 alerting/scripts/*.csv
 alerting/scripts/*.json
+
+# Lock files are ignored so provider upgrades only happen deliberately.
+# To change one, regenerate it and force-add it with `git add -f`.
+.terraform.lock.hcl
