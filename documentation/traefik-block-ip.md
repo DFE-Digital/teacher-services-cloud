@@ -1,25 +1,26 @@
 # Blocking traffic at the Traefik ingress
 
-Traefik can block traffic to **all services in a cluster** from one place. Three middlewares are defined in each `cluster/terraform_kubernetes/config/traefik/<env>.values.yaml` under `extraObjects`. They are not active until one is listed under `ports.websecure.http.middlewares`.
+Traefik can block traffic to **all services in a cluster** from one place. Two middlewares are defined in each `cluster/terraform_kubernetes/config/traefik/<env>.values.yaml` under `extraObjects`. They are not active until one is listed under `ports.websecure.http.middlewares`.
 
 | Scenario | Middleware | Result |
 |---|---|---|
 | Block everything | `block-all` | every request gets a 403 |
-| Block everything except some IPs (e.g. VPN) | `allow-only` | only the listed IPs/CIDRs get through, the rest get a 403 |
 | Block one IP or range | `deny-ip` | the listed IPs/CIDRs get a 403, everyone else gets through |
 
-`block-all` and `allow-only` use the built-in Traefik `ipAllowList`. `deny-ip` uses the [kvncrw/denyip](https://github.com/kvncrw/denyip) plugin, because Traefik has no built-in deny list.
+`block-all` uses the built-in Traefik `ipAllowList` with a dummy range. `deny-ip` uses the [kvncrw/denyip](https://github.com/kvncrw/denyip) plugin, because Traefik has no built-in deny list.
+
+**Not included: "block everything except some IPs".** An `ipAllowList` middleware (`allow-only`) was tested and removed, because it can be bypassed (see below). Add it back only after direct access to the Traefik public IP is restricted to Front Door.
 
 ## How the client IP is found
 
 Traffic normally arrives via Azure Front Door, so the connection address is Front Door, not the user. The user's IP is in the `X-Forwarded-For` header, which Front Door appends to.
 
-- `allow-only` uses `ipStrategy.depth: 1`, which reads the **last** `X-Forwarded-For` entry. It does not look at the connection address, so a request with no `X-Forwarded-For` header is blocked even from an allowed IP (test B1).
 - `deny-ip` checks **every** `X-Forwarded-For` entry and the connection address. If any one is denied, the request is blocked, even if the header is spoofed (test A2).
+- `allow-only` (removed) used `ipStrategy.depth: 1`, which reads the **last** `X-Forwarded-For` entry and ignores the connection address, so a request with no header was blocked even from an allowed IP (test B1).
 
-**`allow-only` can be bypassed by a client that reaches Traefik directly.** Traefik trusts `X-Forwarded-For` (`forwardedHeaders.insecure: true`), so a client that skips Front Door can send `X-Forwarded-For: <allowed IP>` and get through (test B6). `allow-only` is only as strong as the rule that stops direct access to the Traefik public IP. Whether production restricts that has not been checked. `block-all` and `deny-ip` are not affected.
+**`allow-only` can be bypassed by a client that reaches Traefik directly.** Traefik trusts `X-Forwarded-For` (`forwardedHeaders.insecure: true`), so a client that skips Front Door can send `X-Forwarded-For: <allowed IP>` and get through (test B6). This applies to production: its Traefik public IP is allowed from `Internet` on all ports by the node resource group NSG, and a direct request to it is answered by Traefik (HTTP 404, checked 2026-12-10). `block-all` and `deny-ip` are not affected.
 
-Not yet verified: exactly what Front Door puts in `X-Forwarded-For`. The tests below ran on `cluster3`, where DNS points straight at Traefik with no Front Door.
+Not yet verified: exactly what Front Door puts in `X-Forwarded-For`. The tests below ran on `cluster3`, where DNS points straight at Traefik with no Front Door. The B tests are kept as the evidence for removing `allow-only`.
 
 ## Test results
 
@@ -52,12 +53,12 @@ Also checked on `cluster3`: the `traefik-local-plugin-denyip` ConfigMap exists, 
 ## Switch a block on
 
 1. Edit the values file for each environment you want to block (`development`, `platform-test`, `test`, `production`).
-2. Under `ports.websecure.http.middlewares`, uncomment **one** of `block-all`, `allow-only` or `deny-ip`.
-3. For `allow-only` or `deny-ip`, replace the placeholder `127.0.0.1` in the matching `extraObjects` entry with the IPs or CIDRs.
+2. Under `ports.websecure.http.middlewares`, uncomment `block-all` or `deny-ip`.
+3. For `deny-ip`, replace the placeholder `127.0.0.1` in its `extraObjects` entry with the IPs or CIDRs to block.
 4. Raise a PR and merge. `deploy-cluster.yml` applies to platform-test, test, then production in turn.
 5. Check: `kubectl -n traefik get middleware`, then `curl -I` a service with a header such as `X-Forwarded-For: <blocked ip>`.
 
-To use more than one at once (e.g. `deny-ip` and `allow-only`), uncomment each one.
+`block-all` makes `deny-ip` redundant, so enable only one of them.
 
 ## Switch a block off
 
