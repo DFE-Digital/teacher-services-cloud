@@ -70,9 +70,9 @@ The pipeline deploys one environment after another. For an emergency in one envi
 
 ## The vendored plugin
 
-The plugin files are in `cluster/terraform_kubernetes/config/traefik/plugins/denyip` (v1.3.0, Apache-2.0), unchanged from the upstream tag. `traefik_ingress.tf` loads `denyip.go`, `go.mod` and `.traefik.yml` into a ConfigMap and Traefik loads them at start, so nothing is downloaded from GitHub at runtime. `LICENSE` is kept in the directory but not loaded, because the chart's ConfigMap template cannot render its indentation. A checksum annotation restarts the Traefik pods when the files change. The first apply after this was added also rolled the Traefik pods in every environment (rolling update, see `updateStrategy` in the values files), even with no block enabled.
+The plugin files are in `cluster/terraform_kubernetes/config/traefik/plugins/denyip` (v1.3.0, Apache-2.0), from the upstream tag with one change: the `require github.com/stretchr/testify` line is removed from `go.mod`. It is only used by upstream's tests, which are not copied here, and the plugin imports only the Go standard library, so there is no external dependency. `traefik_ingress.tf` loads `denyip.go`, `go.mod` and `.traefik.yml` into a ConfigMap and Traefik loads them at start, so nothing is downloaded from GitHub at runtime. `LICENSE` is kept in the directory but not loaded, because the chart's ConfigMap template cannot render its indentation. A checksum annotation restarts the Traefik pods when the files change. The first apply after this was added also rolled the Traefik pods in every environment (rolling update, see `updateStrategy` in the values files), even with no block enabled.
 
-To upgrade, replace `denyip.go`, `go.mod`, `.traefik.yml` and `LICENSE` with the files from the new upstream tag and update the version in the comment in `traefik_ingress.tf`.
+To upgrade, replace `denyip.go`, `go.mod`, `.traefik.yml` and `LICENSE` with the files from the new upstream tag, remove any `require` line from `go.mod`, and update the version in the comment in `traefik_ingress.tf`.
 
 Notes:
 - An invalid IP or CIDR in `ipDenyList` makes the middleware fail to build (per the upstream README), so check the values before merging.
