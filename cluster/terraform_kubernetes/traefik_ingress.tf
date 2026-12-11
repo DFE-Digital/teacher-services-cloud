@@ -22,6 +22,31 @@ locals {
       }
     }
   })
+
+  denyip_plugin_dir = "${path.module}/config/traefik/plugins/denyip"
+
+  # Files of github.com/kvncrw/denyip v1.3.0, loaded by the chart into a ConfigMap.
+  # LICENSE stays in the directory but is not loaded: its first line is indented, which breaks the chart's YAML block scalar.
+  denyip_plugin_source = { for f in [".traefik.yml", "go.mod", "denyip.go"] : f => file("${local.denyip_plugin_dir}/${f}") }
+
+  denyip_local_plugin_values = yamlencode({
+    deployment = {
+      # Traefik reads the plugin at start. The chart does not restart the pods when the ConfigMap changes, so this checksum does.
+      podAnnotations = {
+        "checksum/denyip-plugin" = sha256(jsonencode(local.denyip_plugin_source))
+      }
+    }
+    experimental = {
+      localPlugins = {
+        denyip = {
+          type       = "inlinePlugin"
+          moduleName = "github.com/kvncrw/denyip"
+          mountPath  = "/plugins-local/src/github.com/kvncrw/denyip"
+          source     = local.denyip_plugin_source
+        }
+      }
+    }
+  })
 }
 
 resource "helm_release" "traefik-ingress" {
@@ -32,10 +57,11 @@ resource "helm_release" "traefik-ingress" {
   chart      = "traefik"
   version    = var.traefik_ingress_version
   namespace  = kubernetes_namespace.default_list["traefik"].metadata[0].name
-  # The local plugin is only used in development and platform-test for now. The other environments still use experimental.plugins.
+  # The xrealip local plugin is only used in development and platform-test for now. The other environments still use experimental.plugins.
   values = concat(
     [file("${path.module}/config/traefik/${var.config}.values.yaml")],
-    contains(["development", "platform-test"], var.config) ? [local.xrealip_local_plugin_values] : []
+    contains(["development", "platform-test"], var.config) ? [local.xrealip_local_plugin_values] : [],
+    [local.denyip_local_plugin_values]
   )
 
   # set {
