@@ -2,6 +2,8 @@
 
 A repo for building Teacher Sevices cloud infrastructure
 
+New to the SD infra team? Read [copilot/README.md](copilot/README.md). This repo is the base for all team work with Copilot, including work on service repos.
+
 ## Directory Layout
 
 ```
