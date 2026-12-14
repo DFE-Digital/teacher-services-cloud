@@ -32,11 +32,10 @@ resource "helm_release" "traefik-ingress" {
   chart      = "traefik"
   version    = var.traefik_ingress_version
   namespace  = kubernetes_namespace.default_list["traefik"].metadata[0].name
-  # The local plugin is only used in development, platform-test and test for now. Production still uses experimental.plugins.
-  values = concat(
-    [file("${path.module}/config/traefik/${var.config}.values.yaml")],
-    contains(["development", "platform-test", "test"], var.config) ? [local.xrealip_local_plugin_values] : []
-  )
+  values = [
+    file("${path.module}/config/traefik/${var.config}.values.yaml"),
+    local.xrealip_local_plugin_values
+  ]
 
   # set {
   #   name  = "service.spec.externalTrafficPolicy"
