@@ -150,6 +150,20 @@ Deploy the application, ingress, database...
 - Plan: `make <environment config> terraform-plan`. Example: `make development terraform-plan`
 - Apply: `make <environment config> terraform-apply`. Example: `make development terraform-apply`
 
+### Terraform provider plugins and lock files
+
+For provider plugin locks, `terraform init` Makefile commands are read-only by default (`-lockfile=readonly`) so that they won't change `.terraform.lock.hcl` files unless done so deliberately.
+This ensures that developers and CI workflows will use precisely the same provider plugin versions.
+
+When it is necessary to change provider plugin versions, the lock file must be regenerated.
+This can be done by adding `UPGRADE_TF_PROVIDERS=yes` to a Makefile command (this will update the lock file with hashes to support both developer and CI platforms).
+
+Cases where the provider lock file must be regenerated include:
+
+- **First init:** A new service initially has no lock file and so an attempt to read it during a read-only `terraform init` will fail.
+- **Adding a new provider plugin:** A new entry in `required_providers` won't be in the existing lock file, so a read-only `terraform init` will fail until the lock file is regenerated.
+- **Changing provider plugin versions:** Upgrading or downgrading a provider version in `required_providers` will lead to a mismatch between configuration and the lock file (and so `terraform init` will error) until a new lock file is generated.
+
 ## Custom domain
 
 The new application uses a default domain in `test.teacherservices.cloud` in test and `teacherservices.cloud` in production. Usually a [custom domain](https://technical-guidance.education.gov.uk/infrastructure/hosting/dns/#page_toc) is required to present a familiar domain to end users, ending in either `education.gov.uk` or `service.gov.uk`.
