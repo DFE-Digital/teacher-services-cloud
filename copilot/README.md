@@ -125,7 +125,7 @@ These are not approved yet, so Copilot will not do them and nothing in this repo
 ## Keeping it up to date
 
 - The rules are in [AGENTS.md](../AGENTS.md). The findings are in [org-findings/](org-findings/). Change them through a normal PR. Changes to them do not trigger a deploy.
-- Copilot tries to keep `copilot/` accurate as you work (rule 30). If it spots a wrong `make` command or learns something useful, it shows you the change and prompts you to raise a PR.
+- Copilot tries to keep `copilot/` accurate as you work (see "Documentation in this repo" in [AGENTS.md](../AGENTS.md)). If it spots a wrong `make` command or learns something useful, it shows you the change and prompts you to raise a PR.
 - Run `git pull` on `main` now and then to get rule changes.
 - If DfE policy changes in a way that conflicts with these rules, confirm the change with the DfE Infrastructure Team Lead or Manager, then update `AGENTS.md` and this file.
 

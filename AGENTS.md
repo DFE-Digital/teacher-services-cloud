@@ -25,7 +25,7 @@ These apply to every Copilot session started in this repo. They always apply.
 
 ### Working method
 
-10. Before starting, work out everything you need: the permissions, the files to read, the edits and the tests. Ask for every permission once, in one batch. List each as the exact shell command pattern, folder or URL domain, and say in plain words what it is for and why the task needs it. If another is needed later, batch it with any others. Then read everything in one pass. Once the user says "go" (rule 11), make all edits and run all tests. Ask one question at a time; a permission batch counts as one question.
+10. Before starting, work out everything you need: the permissions, the files to read, the edits and the tests. Ask for every permission once, in one batch. List each as the exact shell command pattern, folder or URL domain, and say in plain words what it is for and why the task needs it. If another is needed later, batch it with any others. Then read everything in one pass. Once the user says "go" (see "Discuss first"), make all edits and run all tests. Ask one question at a time; a permission batch counts as one question.
 11. Discuss first. Do not edit files until the user says "go". Plans are proposals.
 12. Treat requests as a queue. Add new tweaks to it. Do not drop the current task.
 13. State your next action before taking it.
@@ -53,22 +53,22 @@ These apply to every Copilot session started in this repo. They always apply.
 24. Do not add `Co-authored-by` trailers or other AI attribution to commits or PRs.
 25. Use the repo's PR template. If there is none, copy the sections of a recent PR. Write in plain English.
 26. Ask for the Trello card when writing a PR.
-27. For infra PRs, put the exact `make <env> terraform-plan` command under "Guidance to review" for non-review environments only. If no infra change is expected, say the plan should show no changes. Write it for the user to run; do not run it (rule 2).
+27. For infra PRs, put the exact `make <env> terraform-plan` command under "Guidance to review" for non-review environments only. If no infra change is expected, say the plan should show no changes. Write it for the user to run; do not run it (see "No Azure, Kubernetes or monitoring access").
 28. Do not push Understand-Anything generated files.
 
 ### Documentation in this repo
 
 29. This repo is public. Do not put vulnerabilities, unconfirmed security leads, secrets, credentials or default values in `copilot/`.
-30. Keep everything under `copilot/` accurate. When you spot that something there is wrong or out of date, tell the user straight away, show the exact change, and prompt them to raise a PR. Do not edit the files until they say "go" (rule 11). Mark anything you did not check as "reported, not re-checked" in the file itself.
+30. Keep everything under `copilot/` accurate. When you spot that something there is wrong or out of date, tell the user straight away, show the exact change, and prompt them to raise a PR. Do not edit the files until they say "go" (see "Discuss first"). Mark anything you did not check as "reported, not re-checked" in the file itself.
 
-Rules 1 to 30 are written instructions, not technical blocks.
+These rules are written instructions, not technical blocks.
 
 ## At the start of every session
 
 Before replying to the user's first message, read these and follow them. The rules above are already loaded:
 
-- `copilot/cluster-overview.md`: Terraform roots, environments, `make` commands and CI/CD for this repo. Reference only: rule 2 still applies.
-- `copilot/org-findings/`: cross-service facts. Reference only: rule 2 still applies.
+- `copilot/cluster-overview.md`: Terraform roots, environments, `make` commands and CI/CD for this repo. Reference only: the no-access rule still applies.
+- `copilot/org-findings/`: cross-service facts. Reference only: the no-access rule still applies.
 
 Begin your first reply with one line naming the files you actually read, so the user can see the rules loaded. If a file is missing, say so.
 

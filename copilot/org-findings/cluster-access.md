@@ -1,6 +1,6 @@
 # Cluster access and Key Vault
 
-Seeded from team workspace notes (December 2026). Copilot has no Azure or Kubernetes access in any environment for now (rule 2 in [AGENTS.md](../../AGENTS.md)). The commands here are for you to run yourself.
+Seeded from team workspace notes (December 2026). Copilot has no Azure or Kubernetes access in any environment for now (see "No Azure, Kubernetes or monitoring access" in [AGENTS.md](../../AGENTS.md)). The commands here are for you to run yourself.
 
 ## Clusters
 
@@ -31,7 +31,7 @@ PIM activation may be required to access production (see [developer onboarding](
 
 The infrastructure Key Vault is `<AZURE_RESOURCE_PREFIX>-<service_short>-<config_short>-inf-kv`. Values are in the service repo's `config/global_config/<env>.sh` (the templates in this repo ship `.env` files). The production prefix is `s189p01` and most non-production is `s189t01`, including a service's `development` config. `s189d01` is used only by this repo's development cluster config (`cluster/config/development.sh`).
 
-Check secrets exist before planning (for you to run, not Copilot, rule 2):
+Check secrets exist before planning (for you to run, not Copilot):
 
 ```shell
 az keyvault secret list --vault-name <kv> --subscription <sub>
