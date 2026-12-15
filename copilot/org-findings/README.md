@@ -18,6 +18,6 @@ Entries are marked "confirmed" (checked) or "reported" (from a scan, not re-chec
 - [cluster-access.md](cluster-access.md): kube contexts, getting cluster credentials, PIM and Key Vault naming.
 - [airbyte.md](airbyte.md): Airbyte conventions and findings.
 - [service-map.md](service-map.md): which service repos deploy into which namespace.
-- [pipelines-and-modules.md](pipelines-and-modules.md): terraform-modules tags, shared actions, review-app labels, deploy order.
+- [pipelines-and-modules.md](pipelines-and-modules.md): terraform-modules tag convention, shared actions, review-app labels, deploy order.
 - [runtime-and-health.md](runtime-and-health.md): health probes, Postgres versions, containers, maintenance pages.
 - [ownership-and-agent-files.md](ownership-and-agent-files.md): CODEOWNERS and agent files in service repos.

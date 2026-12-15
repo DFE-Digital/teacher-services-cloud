@@ -20,7 +20,7 @@ Each root has its own `config/<CONFIG>.tfvars.json`. Make-level environment sett
 **Modules and versions**
 
 - `cluster/terraform_kubernetes`, `airbyte/terraform` and `custom_domains/...` use modules from `DFE-Digital/terraform-modules`. The `*-init` make target clones it at `TERRAFORM_MODULES_TAG` into `vendor/modules/` (gitignored). The tag is `main` for development, `testing` for test and platform-test, and `stable` for production and domains.
-- Terraform is pinned to `1.14.5` in each `terraform.tf`. `deploy-cluster.yml` (update-domains job) and `deploy-alerting.yml` hard-code it too, so a version bump must edit those as well. `.tool-versions` still says 1.6.4 and is out of date.
+- The Terraform version is pinned in each `terraform.tf`. `deploy-cluster.yml` (update-domains job) and `deploy-alerting.yml` hard-code it too, so a version bump must edit those as well. `.tool-versions` is out of date, so do not use it.
 
 ## Environments
 

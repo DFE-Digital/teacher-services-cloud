@@ -46,7 +46,6 @@ Copilot is approved for these tasks only: inline suggestions, coding (applicatio
 - **Service details:** which Make variable, image variable or namespace a service uses.
 - **Differences between environments:** compare a service's tfvars, for example "why does staging have 2 replicas and production 4?"
 - **Who a module change affects:** before changing `terraform-modules`, list every service that uses the module and the inputs it passes.
-- **Module tag drift:** which `TERRAFORM_MODULES_TAG` each repo uses per environment.
 - **Terraform versions:** the spread across repos, and workflows that hard-code a version.
 - **Runbooks:** find the right one in `documentation/` and walk you through it.
 - **What is deployed:** the latest deployment recorded in GitHub for a service and environment.
@@ -121,7 +120,7 @@ These are not approved yet, so Copilot will not do them and nothing in this repo
 | Incident write-ups from logs and events | A timeline and postmortem drafted from workflow runs, logs and events | Guidelines ban referencing logs and stack traces |
 | Plugins: `superpowers`, `terraform`, `azure` | Shared skills across the team | Skills must be approved, and plugins may bring MCP servers (not yet checked) |
 | `security-audit` skill | Static audits of a service from its source, then saving an architecture summary to `copilot/service-findings/` | Skills must be approved. We have not agreed a safe sandbox for running code, so audits would be static only |
-| Infrastructure audits across repos and Azure | Module tags, versions, workflow hygiene, Dependabot and CODEOWNERS coverage, Postgres versions and backups, dangling DNS, unused resources, alert coverage | Not an approved task, and the Azure ones need cloud access |
+| Infrastructure audits across repos and Azure | Workflow hygiene, Dependabot and CODEOWNERS coverage, Postgres versions and backups, dangling DNS, unused resources, alert coverage | Not an approved task, and the Azure ones need cloud access |
 
 ## Keeping it up to date
 
