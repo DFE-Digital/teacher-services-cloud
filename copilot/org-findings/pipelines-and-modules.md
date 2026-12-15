@@ -1,6 +1,6 @@
 # Pipelines, modules and versions
 
-Source: local scan of service repos' `origin/main` (`origin/master` for some) refs, December 2026. Refs were not fetched first, so they reflect the last fetch. Spot-checked with `git grep` on a sample; unchecked items say so.
+Source: service repos' default branches (`origin/main` or `origin/master`), fetched and re-checked in December 2026.
 
 ## terraform-modules tags
 

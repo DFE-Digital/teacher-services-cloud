@@ -11,7 +11,7 @@ Six independent roots, each with its own state file. State is in storage account
 | `cluster/terraform_aks_cluster` | `<env>.tfstate` | `terraform-aks-cluster-*` | AKS cluster, node pools, network, Log Analytics, Azure metric alerts. |
 | `cluster/terraform_kubernetes` | `<env>_kubernetes.tfstate` | `terraform-kubernetes-*` | Helm and Kubernetes resources: ingress-nginx and Traefik, Prometheus, Thanos, Grafana, Alertmanager, filebeat and logstash, StatusCake, namespaces, workload identity, welcome app. Needs the cluster to exist. Supporting files are in `config/`. |
 | `airbyte/terraform` | `<env>_airbyte.tfstate` | `airbyte-*` | One Airbyte server per namespace in `airbyte_namespaces`. Configs: development, test, production. See `airbyte/README.md`. |
-| `custom_domains/terraform/infrastructure` | `tscdomains.tfstate` | `domains-infra-*` | Cluster DNS zones. Configs: development, production. The production zone `teacherservices.cloud` holds the A records for all permanent clusters. |
+| `custom_domains/terraform/infrastructure` | `tscdomains.tfstate` | `domains-infra-*` | Cluster DNS zones. Configs: development, test, production. The production zone `teacherservices.cloud` holds the A records for all permanent clusters. |
 | `alerting/terraform_logic_app` | `<env>_alerting_la.tfstate` | `alerting-la-*` | Logic App that routes alerts to Teams. See `alerting/README.md`. |
 | `alerting/terraform_action_groups` | `<env>_alerting_ag.tfstate` | `alerting-ag-*` | Action groups. |
 
@@ -19,7 +19,7 @@ Each root has its own `config/<CONFIG>.tfvars.json`. Make-level environment sett
 
 **Modules and versions**
 
-- `cluster/terraform_kubernetes`, `airbyte/terraform` and `custom_domains/...` use modules from `DFE-Digital/terraform-modules`. The `*-init` make target clones it at `TERRAFORM_MODULES_TAG` into `vendor/modules/` (gitignored). The tag is `main` for development, `testing` for test and platform-test, and `stable` for production and domains.
+- `cluster/terraform_kubernetes`, `airbyte/terraform` and `custom_domains/...` use modules from `DFE-Digital/terraform-modules`. The `*-init` make target clones it at `TERRAFORM_MODULES_TAG` into `<root>/vendor/modules/` (gitignored). The tag is `main` for development, `testing` for test and platform-test, and `stable` for production. The `domains-infra-*` targets always use `stable`, whatever environment target is given.
 - The Terraform version is pinned in each `terraform.tf`. `deploy-cluster.yml` (update-domains job) and `deploy-alerting.yml` hard-code it too, so a version bump must edit those as well. `.tool-versions` is out of date, so do not use it.
 
 ## Environments
@@ -34,7 +34,7 @@ Each root has its own `config/<CONFIG>.tfvars.json`. Make-level environment sett
 - Resource group: `<prefix>-tsc-<short>-rg`. Key Vault: `<prefix>-tsc-<short>-kv`. Cluster: `<prefix>-tsc-<environment>-aks`.
 - Setting `clone_cluster: true` in the tfvars temporarily adds a second cluster, `<prefix>-tsc-<environment>-clone-aks`, for zero-downtime rebuilds (see `rebuild-cluster.md`). Add `clone` before the action to use it, for example `make test clone get-cluster-credentials CONFIRM_TEST=yes`.
 - The Makefile does not log in. Run `az login` first; it only runs `az account set`.
-- `make ci <env> ...` sets `AUTO_APPROVE=-auto-approve` and skips the confirm flag. CI uses it.
+- `make ci <env> ...` sets `AUTO_APPROVE=-auto-approve` and skips the confirm flag. CI uses it. The `development` target still needs `ENVIRONMENT`.
 
 ## Commands
 

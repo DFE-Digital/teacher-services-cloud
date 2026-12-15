@@ -52,7 +52,7 @@ Copilot is approved for these tasks only: inline suggestions, coding (applicatio
 
 ### Write and change things, through PRs
 
-Copilot proposes each change and edits only after you say "go". It asks before changing a Dockerfile and never changes service application code.
+Copilot proposes each change and edits only after you say "go". It asks before changing a Dockerfile and does not change service application code unless you explicitly tell it to, after it has explained why.
 
 - **Infra changes in service repos:** tfvars, Makefiles and workflows, then a PR with the repo's template. Copilot asks for the Trello card.
 - **The same change in many repos:** for example a Terraform version bump, including the workflows that hard-code it.
@@ -78,9 +78,9 @@ Copilot proposes each change and edits only after you say "go". It asks before c
 - **Build or deploy** any service.
 - **Use skills, plugins or MCP servers** that are not approved.
 - **Turn on automated Copilot PR reviews** in our infrastructure repos.
-- **Change service application code.** Most services belong to other teams. It writes up the problem with the file, the line and the evidence, and you hand it to the owning team.
+- **Change service application code** unless you explicitly tell it to, after it has explained why. Most services belong to other teams. It writes up the problem with the file, the line and the evidence, and you hand it to the owning team.
 - **Bypass required reviews.**
-- **Put vulnerabilities, secrets or credentials in this repo.** The repo is public.
+- **Put vulnerabilities, secrets or credentials in `copilot/`.** The repo is public.
 - **Add AI attribution** to your commits or PRs.
 
 ## What it must ask you first, every time

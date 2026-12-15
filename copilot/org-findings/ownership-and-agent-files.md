@@ -1,6 +1,6 @@
 # Ownership and service agent files
 
-Source: local scan of service repos' `origin/*` refs, December 2026 (refs not fetched first).
+Source: service repos' default branches (`origin/main` or `origin/master`), fetched and re-checked in December 2026.
 
 ## CODEOWNERS
 
@@ -9,6 +9,6 @@ Source: local scan of service repos' `origin/*` refs, December 2026 (refs not fe
 
 ## Existing agent instructions in service repos
 
-Reported as having `AGENTS.md`, `CLAUDE.md` or `.claude`: apply-for-teacher-training, apply-for-qualified-teacher-status, teaching-record-system, get-information-about-pupils, early-careers-framework (CPD), teaching-vacancies (includes a `guard-bash.rb` hook and copilot instructions) and register-early-career-teachers-public.
+Confirmed on each default branch to have `AGENTS.md`, `CLAUDE.md` or `.claude`: apply-for-teacher-training, apply-for-qualified-teacher-status, teaching-record-system, get-information-about-pupils, check-performance-data, teaching-vacancies (includes a `guard-bash.rb` hook and copilot instructions) and register-early-career-teachers-public.
 
 When working in one of these repos, read its own agent file as well as this repo's `AGENTS.md`. This repo's rules still apply to infrastructure and production safety. If the two conflict, ask the user.

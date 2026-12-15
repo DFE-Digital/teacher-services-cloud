@@ -29,7 +29,7 @@ For you, not Copilot: a production plan needs access to its Azure resources, sta
 
 ## Key Vault
 
-The infrastructure Key Vault is `<AZURE_RESOURCE_PREFIX>-<service_short>-<config_short>-inf-kv`. Values are in `global_config/<env>.sh`. The production prefix is `s189p01`, most non-production is `s189t01`, and development environments such as `dv_review` or `development` use `s189d01`.
+The infrastructure Key Vault is `<AZURE_RESOURCE_PREFIX>-<service_short>-<config_short>-inf-kv`. Values are in the service repo's `config/global_config/<env>.sh` (the templates in this repo ship `.env` files). The production prefix is `s189p01` and most non-production is `s189t01`, including a service's `development` config. `s189d01` is used only by this repo's development cluster config (`cluster/config/development.sh`).
 
 Check secrets exist before planning (for you to run, not Copilot, rule 2):
 

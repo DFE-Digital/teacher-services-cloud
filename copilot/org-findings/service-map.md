@@ -1,6 +1,6 @@
 # Service map
 
-Which service repos deploy into which cluster namespace. Source: each repo's tfvars `namespace`, read from `origin/*` refs in a local scan (December 2026). Re-check the repo before relying on it.
+Which service repos deploy into which cluster namespace. Source: each repo's tfvars `namespace`, read from the fetched default branch in December 2026. Re-check the repo before relying on it.
 
 | Namespace | Repos |
 |---|---|
@@ -16,5 +16,6 @@ Which service repos deploy into which cluster namespace. Source: each repo's tfv
 | `sip` | sap-sector |
 
 - get-information-about-schools is Azure DevOps and App Service, not AKS.
-- Namespaces `common`, `data`, `di`, `send` and `tech-arch` were not mapped to a repo.
+- Namespaces `common`, `data`, `di`, `send` and `tech-arch` exist on the cluster (`cluster/terraform_kubernetes/config/production.tfvars.json`), but no service repo scanned deploys into them.
+- early-careers-framework is archived.
 - GIAP runs App Service and AKS pipelines in parallel (mid-migration).

@@ -1,14 +1,14 @@
 # Runtime, health probes and database
 
-Source: local scan of service repos' `origin/*` refs, December 2026 (refs not fetched first). Items marked "confirmed" were re-checked with `git grep`/`git show`.
+Source: service repos' default branches (`origin/main` or `origin/master`), fetched and re-checked in December 2026. Items marked "confirmed" were checked with `git grep`/`git show`.
 
 ## Health endpoints
 
 - The path a probe or `healthcheck:` uses must exist in the app. Read both before changing either.
-- teaching-record-system: `/health` is a static response; `/status` is registered with `UseHealthChecks` (confirmed). Which one deploys use is not confirmed.
-- get-information-about-pupils: the app maps `/status` only; the deploy workflow passes `healthcheck: health` (confirmed). Check what that resolves to before relying on it.
+- teaching-record-system: `/health` (a static "OK") and `/status` (`UseHealthChecks`) both exist. Deploys and probes use `/health` (confirmed).
+- get-information-about-pupils: both `/health` (`HealthController`) and `/status` exist. Deploys and probes use `/health` (confirmed).
 - teaching-school-hub-finder: `/healthcheck` returns `head :ok`, with no dependency checks (confirmed).
-- Reported, not re-checked: StatusCake is disabled for get-into-teaching-app, GIAP and register-early-career-teachers-public.
+- StatusCake is disabled for get-information-about-pupils (its `statuscake.tf` is commented out). It is active in get-into-teaching-app and register-early-career-teachers-public (`enable_monitoring: true`) (confirmed).
 
 ## Postgres
 
@@ -21,4 +21,4 @@ Source: local scan of service repos' `origin/*` refs, December 2026 (refs not fe
 
 ## Maintenance pages
 
-Reported: most services have a `maintenance_page/` directory with `maintenance-image-push`, `maintenance-fail-over`, `enable-maintenance` and `disable-maintenance` Make targets. teaching-record-system and get-information-about-schools had none found.
+Confirmed against each default branch: most services have a `maintenance_page/` directory with `maintenance-image-push`, `maintenance-fail-over`, `enable-maintenance` and `disable-maintenance` Make targets. teaching-record-system and get-information-about-schools have none.
