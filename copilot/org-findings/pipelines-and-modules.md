@@ -15,6 +15,6 @@ Source: service repos' default branches (`origin/main` or `origin/master`), fetc
 
 ## Review-app labels and deploy order
 
-- Reported as the usual PR label for a review app: `deploy` (not re-checked). Exceptions: refer-serious-misconduct uses `deploy-aks` (confirmed); apply-for-teacher-training uses `deploy_v2` (reported).
-- Reported, not re-checked: most services deploy to production on push to main. Exceptions: Find-Teachers-For-Research is manual (`workflow_dispatch`).
+- The usual PR label for a review app is `deploy`. Exceptions: refer-serious-misconduct uses `deploy-aks` and apply-for-teacher-training uses `deploy_v2`.
+- Most services deploy to production on push to main. Find-Teachers-For-Research deploys manually (`workflow_dispatch`).
 - claim-additional-payments-for-teaching runs on `master`, and its test deploy `needs` production (confirmed in `build_and_deploy.yml`).

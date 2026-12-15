@@ -18,4 +18,4 @@ Which service repos deploy into which cluster namespace. Source: each repo's tfv
 - get-information-about-schools is Azure DevOps and App Service, not AKS.
 - Namespaces `common`, `data`, `di`, `send` and `tech-arch` exist on the cluster (`cluster/terraform_kubernetes/config/production.tfvars.json`), but no service repo scanned deploys into them.
 - early-careers-framework is archived.
-- GIAP runs App Service and AKS pipelines in parallel (mid-migration).
+- GIAP runs App Service and AKS pipelines in parallel.

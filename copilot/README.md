@@ -16,7 +16,7 @@ teacher-services-cloud/                 <- start Copilot here: team rules and fi
 
 - This repo holds the team rules (`AGENTS.md`), the cluster overview and the cross-service findings (`copilot/`). They only load when Copilot starts here.
 - Copilot works on your clones of the service repos from here. It finds the clone, adds it with `/add-dir`, and runs `git` and `gh` inside it. PRs are raised in the service repo, not here.
-- If you start Copilot inside a service repo instead, none of the team rules load.
+- Copilot reads `AGENTS.md` from the repository root, so start it from the root of this repo.
 
 ## Day one setup
 
@@ -99,7 +99,7 @@ It asks for the permissions it needs once, in one batch, at the start of a task,
 - Copilot can be wrong. Check any command, script or SQL query it writes against the Makefile, and try it on development first (or test if development is not suitable). Use dry-run options where possible.
 - Check any external dependency it suggests is suitable, including GitHub Actions and Docker images.
 - Flag complex Copilot-written logic in the PR so the reviewer knows. Keep PRs small enough for a human to review.
-- Findings marked "reported, not re-checked" in `copilot/org-findings/` are leads, not facts. The files in `copilot/` describe cluster access for you, not for Copilot.
+- Check the findings in `copilot/org-findings/` against the source before relying on them. The files in `copilot/` describe cluster access for you, not for Copilot.
 
 ## When it gets something wrong
 

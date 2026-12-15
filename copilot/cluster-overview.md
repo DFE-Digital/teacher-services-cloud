@@ -11,7 +11,7 @@ Six independent roots, each with its own state file. State is in storage account
 | `cluster/terraform_aks_cluster` | `<env>.tfstate` | `terraform-aks-cluster-*` | AKS cluster, node pools, network, Log Analytics, Azure metric alerts. |
 | `cluster/terraform_kubernetes` | `<env>_kubernetes.tfstate` | `terraform-kubernetes-*` | Helm and Kubernetes resources: ingress-nginx and Traefik, Prometheus, Thanos, Grafana, Alertmanager, filebeat and logstash, StatusCake, namespaces, workload identity, welcome app. Needs the cluster to exist. Supporting files are in `config/`. |
 | `airbyte/terraform` | `<env>_airbyte.tfstate` | `airbyte-*` | One Airbyte server per namespace in `airbyte_namespaces`. Configs: development, test, production. See `airbyte/README.md`. |
-| `custom_domains/terraform/infrastructure` | `tscdomains.tfstate` | `domains-infra-*` | Cluster DNS zones. Configs: development, test, production. The production zone `teacherservices.cloud` holds the A records for all permanent clusters. |
+| `custom_domains/terraform/infrastructure` | `tscdomains.tfstate` | `domains-infra-*` | Cluster DNS zones. Configs: development, test, production. The production zone is `teacherservices.cloud`. |
 | `alerting/terraform_logic_app` | `<env>_alerting_la.tfstate` | `alerting-la-*` | Logic App that routes alerts to Teams. See `alerting/README.md`. |
 | `alerting/terraform_action_groups` | `<env>_alerting_ag.tfstate` | `alerting-ag-*` | Action groups. |
 

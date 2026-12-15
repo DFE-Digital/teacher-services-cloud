@@ -15,7 +15,7 @@ Entries are marked "confirmed" (checked) or "reported" (from a scan, not re-chec
 ## Topics
 
 - [makefile-and-environments.md](makefile-and-environments.md): per-service Make variables and confirmation flags.
-- [cluster-access.md](cluster-access.md): kube contexts, getting cluster credentials, PIM and Key Vault naming.
+- [cluster-access.md](cluster-access.md): cluster names, getting cluster credentials, PIM and Key Vault naming.
 - [airbyte.md](airbyte.md): Airbyte conventions and findings.
 - [service-map.md](service-map.md): which service repos deploy into which namespace.
 - [pipelines-and-modules.md](pipelines-and-modules.md): terraform-modules tag convention, shared actions, review-app labels, deploy order.

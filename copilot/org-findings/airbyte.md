@@ -17,14 +17,11 @@ The client ID, client secret and workspace ID come from the namespace's Airbyte 
 
 ## Learnings
 
-- Provider credentials must use `try()`. Do not gate them on `airbyte_enabled`, or destroying a review app or disabling Airbyte fails.
-- `Airbyte_workflow_IAM` is required, bound to each repo's Workload Identity principalSet. Without it the deploy gets 403s on `ecf-bq`.
-- Review apps: the Airbyte DB setup job fills the DB before `db:prepare`, so replace the migration args with `["exec","rails","db:schema:load","db:migrate"]`. `schema:load` does not alter existing enum types, so delete the review app if a half-migrated DB is left behind.
+- Provider credentials use `try()` (confirmed in check-performance-data, register-early-career-teachers-public and teaching-vacancies).
+- Review apps: the Airbyte DB setup job fills the DB before `db:prepare`, so register-early-career-teachers-public replaces the migration args with `["exec","rails","db:schema:load","db:migrate"]` in `review.tfvars.json`.
 - `connection_streams` is unused by the module.
-- A `depends_on = [module.migration]` on `module.airbyte` creates a cycle. Any wait has to live in the module (it has a 60s `time_sleep` before the stream-update job).
-- In register-early-career-teachers-public, with its own `create_bigquery_dataset: false` variable (not a module input), the pod does not get the BigQuery or Workload Identity env vars, so `apply_policy_tags` fails with `ConfigurationError`.
-- Daily Postgres memory spikes on `Standard_B1ms` servers are not caused by Airbyte (reported, from a check on 2026-11-27 of live Postgres logs and metrics; not re-checked). Every B1ms server in production spikes to 90-96% daily, on the same days across servers. Cause unconfirmed, likely an Azure platform task; only Azure support can confirm. The `<server>-pg-memory` alert (`alert_window_size` PT5M, `azure_memory_threshold` 80) fires on it. Changing the alert window is a team decision, not a fix.
+- The module has a 60s `time_sleep` before the stream-update job.
 
-## Verify a sync
+## Hidden PII config
 
-For you to run, not Copilot (rule 2): count policy-tagged columns in BigQuery (`<service_short>_airbyte_<env>`) with `bq show --schema --format=prettyjson <project>:<dataset>.<table>`. Compare them with the app's hidden-PII config (Rails: `config/analytics_hidden_pii.yml` under `:shared`; .NET: `AnalyticsSyncConfiguration.cs`).
+The app's hidden-PII config is `config/analytics_hidden_pii.yml` under `:shared` (Rails) or `AnalyticsSyncConfiguration.cs` (.NET).

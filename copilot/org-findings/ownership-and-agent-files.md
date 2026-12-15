@@ -5,7 +5,7 @@ Source: service repos' default branches (`origin/main` or `origin/master`), fetc
 ## CODEOWNERS
 
 - Confirmed: refer-serious-misconduct and access-your-teaching-qualifications route `/.github/`, `/terraform/` and `Makefile` to `@DFE-Digital/teacher-services-infrastructure` plus the service team.
-- Many other services were reported as having no CODEOWNERS. Check the repo before assuming infra review is automatic.
+- Many other services have no CODEOWNERS (apply-for-teacher-training, check-childrens-barred-list, check-performance-data, claim-additional-payments-for-teaching, education-provider-registry-public-API, get-information-about-schools, get-into-teaching-app, register-trainee-teachers, schools-experience, teacher-success, teaching-record-system, teaching-vacancies). Check the repo before assuming infra review is automatic.
 
 ## Existing agent instructions in service repos
 
