@@ -2,6 +2,8 @@
 
 Documentation for the Teacher services application developers
 
+SD infra team members: also read [Working with Copilot](../copilot/README.md). It explains how to use `teacher-services-cloud` as the base for all team work.
+
 NOTE: For additional info about infrastructure see [
 Sharepoint: Teacher services infrastructure](https://educationgovuk.sharepoint.com.mcas.ms/sites/teacher-services-infrastructure). Also make sure to review the [technical guidance](https://technical-guidance.education.gov.uk/) and especially [Data Protection Considerations](https://technical-guidance.education.gov.uk/standards/storing-source-code/#data-protection-considerations-git-repositories).
 
