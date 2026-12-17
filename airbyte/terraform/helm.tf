@@ -171,16 +171,20 @@ resource "helm_release" "airbyte" {
   # name                   cpu requests  cpu limits   mem requests   mem limit
   # webapp                    100m          500m          100Mi          100Mi
   # server                    200m          600m          750Mi         1500Mi
-  # worker                    200m          600m          500Mi         1500Mi
-  # workload-launcher         200m          600m          750Mi         1500Mi
-  # temporal                  200m          500m          200Mi          500Mi
+  # worker                    200m          600m          500Mi            2Gi
+  # workload-launcher         200m          600m          750Mi            2Gi
+  # temporal                  200m          500m          512Mi            1Gi
   # cron                      200m          600m          400Mi         1000Mi
   # connector-builder-server  200m          600m          300Mi          500Mi
   # workload-api-server       200m          600m          350Mi         1000Mi
-  # total                    1500m         4600m         3350Mi         7600Mi
+  # total                    1500m         4600m         3662Mi         9220Mi
   #
   # token                     100m          200m           64Mi          256Mi
   # jobs                      250m             2          256Mi            2Gi
+  #
+  # The Java images default to -XX:MaxRAMPercentage=75.0, which leaves too little
+  # room for non-heap memory and gets the container OOMKilled. JAVA_OPTS comes
+  # after the default in the start script, so it overrides it.
   #
   set {
     name  = "webapp.resources.limits.cpu"
@@ -263,13 +267,18 @@ resource "helm_release" "airbyte" {
     type  = "string"
   }
   set {
+    name  = "server.env_vars.JAVA_OPTS"
+    value = "-XX:MaxRAMPercentage=60"
+    type  = "string"
+  }
+  set {
     name  = "worker.resources.limits.cpu"
     value = "600m"
     type  = "string"
   }
   set {
     name  = "worker.resources.limits.memory"
-    value = "1500Mi"
+    value = "2Gi"
     type  = "string"
   }
   set {
@@ -303,13 +312,18 @@ resource "helm_release" "airbyte" {
     type  = "string"
   }
   set {
+    name  = "worker.env_vars.JAVA_OPTS"
+    value = "-XX:MaxRAMPercentage=60"
+    type  = "string"
+  }
+  set {
     name  = "workload-launcher.resources.limits.cpu"
     value = "600m"
     type  = "string"
   }
   set {
     name  = "workload-launcher.resources.limits.memory"
-    value = "1500Mi"
+    value = "2Gi"
     type  = "string"
   }
   set {
@@ -343,13 +357,18 @@ resource "helm_release" "airbyte" {
     type  = "string"
   }
   set {
+    name  = "workload-launcher.env_vars.JAVA_OPTS"
+    value = "-XX:MaxRAMPercentage=60"
+    type  = "string"
+  }
+  set {
     name  = "temporal.resources.limits.cpu"
     value = "500m"
     type  = "string"
   }
   set {
     name  = "temporal.resources.limits.memory"
-    value = "500Mi"
+    value = "1Gi"
     type  = "string"
   }
   set {
@@ -359,7 +378,7 @@ resource "helm_release" "airbyte" {
   }
   set {
     name  = "temporal.resources.requests.memory"
-    value = "200Mi"
+    value = "512Mi"
     type  = "string"
   }
   set {
