@@ -2207,7 +2207,7 @@
               {
                 "id": "thresholds",
                 "value": {
-                  "mode": "percentage",
+                  "mode": "absolute",
                   "steps": [
                     {
                       "color": "green"
@@ -2305,7 +2305,7 @@
               {
                 "id": "thresholds",
                 "value": {
-                  "mode": "percentage",
+                  "mode": "absolute",
                   "steps": [
                     {
                       "color": "green"
@@ -2384,7 +2384,7 @@
         {
           "editorMode": "code",
           "exemplar": false,
-          "expr": "100 *\nsum by (pod) (\n  rate(container_cpu_usage_seconds_total{\n    namespace=~\"$namespace\",\n    pod=~\"$service.*\",\n    container!=\"\",\n    container!=\"POD\"\n  }[$__range])\n)\n/\nsum by (pod) (\n  kube_pod_container_resource_limits{\n    namespace=~\"$namespace\",\n    pod=~\"$service.*\",\n    resource=\"cpu\",\n    unit=\"core\"\n  }\n)\n",
+          "expr": "100 *\nsum by (pod) (\n  rate(container_cpu_usage_seconds_total{\n    namespace=~\"$namespace\",\n    pod=~\"$service.*\",\n    container!=\"\",\n    container!=\"POD\"\n  }[$__range])\n)\n/\nsum by (pod) (\n  kube_pod_container_resource_requests{\n    namespace=~\"$namespace\",\n    pod=~\"$service.*\",\n    resource=\"cpu\",\n    unit=\"core\"\n  }\n)\n",
           "format": "table",
           "instant": true,
           "legendFormat": "__auto",
@@ -2413,7 +2413,7 @@
           },
           "editorMode": "code",
           "exemplar": false,
-          "expr": "100 *\nsum by (pod) (\n  container_memory_working_set_bytes{\n    namespace=~\"$namespace\",\n    pod=~\"^$service.*\",\n  }\n)\n/\nsum by (pod) (\n  kube_pod_container_resource_requests{\n    namespace=~\"$namespace\",\n    pod=~\"^$service.*\",\n    resource=\"memory\",\n    unit=\"byte\"\n  }\n)\n",
+          "expr": "100 *\nsum by (pod) (\n  container_memory_working_set_bytes{\n    namespace=~\"$namespace\",\n    pod=~\"^$service.*\",\n    container!=\"\",\n    container!=\"POD\"\n  }\n)\n/\nsum by (pod) (\n  kube_pod_container_resource_requests{\n    namespace=~\"$namespace\",\n    pod=~\"^$service.*\",\n    resource=\"memory\",\n    unit=\"byte\"\n  }\n)\n",
           "format": "table",
           "hide": false,
           "instant": true,
