@@ -3,6 +3,8 @@ ARM_TEMPLATE_TAG=1.1.0
 SERVICE_NAME=teacher-services-cloud
 SERVICE_SHORT=tsc
 
+LOCK_PLATFORM_FLAGS=-platform=linux_amd64 -platform=darwin_amd64 -platform=darwin_arm64 -platform=windows_amd64
+
 ci:
 	$(eval AUTO_APPROVE=-auto-approve)
 	$(eval CI=true)
@@ -45,7 +47,13 @@ set-azure-account:
 	[ "${SKIP_AZURE_LOGIN}" != "true" ] && az account set -s ${AZ_SUBSCRIPTION} || true
 
 terraform-aks-cluster-init: cluster-composed-variables set-azure-account
-	terraform -chdir=cluster/terraform_aks_cluster init -reconfigure -upgrade \
+	if [ "${UPGRADE_TF_PROVIDERS}" = "yes" ]; then \
+		rm -f cluster/terraform_aks_cluster/.terraform.lock.hcl && \
+		terraform -chdir=cluster/terraform_aks_cluster get -update && \
+		terraform -chdir=cluster/terraform_aks_cluster providers lock $(LOCK_PLATFORM_FLAGS); \
+	fi
+
+	terraform -chdir=cluster/terraform_aks_cluster init -reconfigure -lockfile=readonly \
 		-backend-config=resource_group_name=${RESOURCE_GROUP_NAME} \
 		-backend-config=storage_account_name=${STORAGE_ACCOUNT_NAME} \
 		-backend-config=key=${ENVIRONMENT}.tfstate
@@ -70,7 +78,13 @@ terraform-kubernetes-init: cluster-composed-variables set-azure-account
 	rm -rf cluster/terraform_kubernetes/vendor/modules/aks
 	git -c advice.detachedHead=false clone --depth=1 --single-branch --branch ${TERRAFORM_MODULES_TAG} https://github.com/DFE-Digital/terraform-modules.git cluster/terraform_kubernetes/vendor/modules/aks
 
-	terraform -chdir=cluster/terraform_kubernetes init -reconfigure -upgrade \
+	if [ "${UPGRADE_TF_PROVIDERS}" = "yes" ]; then \
+		rm -f cluster/terraform_kubernetes/.terraform.lock.hcl && \
+		terraform -chdir=cluster/terraform_kubernetes get -update && \
+		terraform -chdir=cluster/terraform_kubernetes providers lock $(LOCK_PLATFORM_FLAGS); \
+	fi
+
+	terraform -chdir=cluster/terraform_kubernetes init -reconfigure -lockfile=readonly \
 		-backend-config=resource_group_name=${RESOURCE_GROUP_NAME} \
 		-backend-config=storage_account_name=${STORAGE_ACCOUNT_NAME} \
 		-backend-config=key=${ENVIRONMENT}_kubernetes.tfstate
@@ -134,7 +148,13 @@ domains-infra-init: domains-composed-variables set-azure-account
 	rm -rf custom_domains/terraform/infrastructure/vendor/modules/domains
 	git -c advice.detachedHead=false clone --depth=1 --single-branch --branch ${TERRAFORM_MODULES_TAG} https://github.com/DFE-Digital/terraform-modules.git custom_domains/terraform/infrastructure/vendor/modules/domains
 
-	terraform -chdir=custom_domains/terraform/infrastructure init -reconfigure -upgrade \
+	if [ "${UPGRADE_TF_PROVIDERS}" = "yes" ]; then \
+		rm -f custom_domains/terraform/infrastructure/.terraform.lock.hcl && \
+		terraform -chdir=custom_domains/terraform/infrastructure get -update && \
+		terraform -chdir=custom_domains/terraform/infrastructure providers lock $(LOCK_PLATFORM_FLAGS); \
+	fi
+
+	terraform -chdir=custom_domains/terraform/infrastructure init -reconfigure -lockfile=readonly \
 		-backend-config=resource_group_name=${RESOURCE_GROUP_NAME} \
 		-backend-config=storage_account_name=${STORAGE_ACCOUNT_NAME}
 
@@ -148,7 +168,13 @@ domains-init: domains-composed-variables set-azure-account
 	rm -rf custom_domains/terraform/environment_domains/vendor/modules/domains
 	git -c advice.detachedHead=false clone --depth=1 --single-branch --branch ${TERRAFORM_MODULES_TAG} https://github.com/DFE-Digital/terraform-modules.git custom_domains/terraform/environment_domains/vendor/modules/domains
 
-	terraform -chdir=custom_domains/terraform/environment_domains init -upgrade -reconfigure \
+	if [ "${UPGRADE_TF_PROVIDERS}" = "yes" ]; then \
+		rm -f custom_domains/terraform/environment_domains/.terraform.lock.hcl && \
+		terraform -chdir=custom_domains/terraform/environment_domains get -update && \
+		terraform -chdir=custom_domains/terraform/environment_domains providers lock $(LOCK_PLATFORM_FLAGS); \
+	fi
+
+	terraform -chdir=custom_domains/terraform/environment_domains init -reconfigure -lockfile=readonly \
 	-backend-config=config/${CONFIG}_backend.tfvars
 
 domains-plan: domains-init  # make dev domains-plan
@@ -198,7 +224,13 @@ airbyte-init: cluster-composed-variables set-azure-account
 	rm -rf airbyte/terraform/vendor/modules/aks
 	git -c advice.detachedHead=false clone --depth=1 --single-branch --branch ${TERRAFORM_MODULES_TAG} https://github.com/DFE-Digital/terraform-modules.git airbyte/terraform/vendor/modules/aks
 
-	terraform -chdir=airbyte/terraform init -reconfigure -upgrade \
+	if [ "${UPGRADE_TF_PROVIDERS}" = "yes" ]; then \
+		rm -f airbyte/terraform/.terraform.lock.hcl && \
+		terraform -chdir=airbyte/terraform get -update && \
+		terraform -chdir=airbyte/terraform providers lock $(LOCK_PLATFORM_FLAGS); \
+	fi
+
+	terraform -chdir=airbyte/terraform init -reconfigure -lockfile=readonly \
 		-backend-config=resource_group_name=${RESOURCE_GROUP_NAME} \
 		-backend-config=storage_account_name=${STORAGE_ACCOUNT_NAME} \
 		-backend-config=key=${ENVIRONMENT}_airbyte.tfstate
@@ -220,7 +252,13 @@ airbyte-destroy: airbyte-init
 .PHONY: alerting-la-init
 alerting-la-init: cluster-composed-variables set-azure-account
 
-	terraform -chdir=alerting/terraform_logic_app init -reconfigure -upgrade \
+	if [ "${UPGRADE_TF_PROVIDERS}" = "yes" ]; then \
+		rm -f alerting/terraform_logic_app/.terraform.lock.hcl && \
+		terraform -chdir=alerting/terraform_logic_app get -update && \
+		terraform -chdir=alerting/terraform_logic_app providers lock $(LOCK_PLATFORM_FLAGS); \
+	fi
+
+	terraform -chdir=alerting/terraform_logic_app init -reconfigure -lockfile=readonly \
 		-backend-config=resource_group_name=${RESOURCE_GROUP_NAME} \
 		-backend-config=storage_account_name=${STORAGE_ACCOUNT_NAME} \
 		-backend-config=key=${ENVIRONMENT}_alerting_la.tfstate
@@ -249,7 +287,13 @@ alerting-la-destroy: alerting-la-init
 .PHONY: alerting-ag-init
 alerting-ag-init: cluster-composed-variables set-azure-account
 
-	terraform -chdir=alerting/terraform_action_groups init -reconfigure -upgrade \
+	if [ "${UPGRADE_TF_PROVIDERS}" = "yes" ]; then \
+		rm -f alerting/terraform_action_groups/.terraform.lock.hcl && \
+		terraform -chdir=alerting/terraform_action_groups get -update && \
+		terraform -chdir=alerting/terraform_action_groups providers lock $(LOCK_PLATFORM_FLAGS); \
+	fi
+
+	terraform -chdir=alerting/terraform_action_groups init -reconfigure -lockfile=readonly \
 		-backend-config=resource_group_name=${RESOURCE_GROUP_NAME} \
 		-backend-config=storage_account_name=${STORAGE_ACCOUNT_NAME} \
 		-backend-config=key=${ENVIRONMENT}_alerting_ag.tfstate
