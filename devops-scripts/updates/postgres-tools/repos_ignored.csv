@@ -1,0 +1,4 @@
+repo,test_env,notes
+apply-for-teacher-training,qa,"using its own version of action until makefile re-aligned"
+apply-for-qualified-teacher-status,test,"terraform vars not in expected location"
+check-childrens-barred-list,test,"terraform vars not in expected location"
