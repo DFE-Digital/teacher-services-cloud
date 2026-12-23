@@ -26,7 +26,7 @@ $(POSTGRES_TOOLS_MAKEFILE):
 	git -C $(DEVOPS_TOOLS_CACHE_DIR) sparse-checkout set $(DEVOPS_TOOLS_REMOTE_FOLDER)
 endif
 
-# Additional includes to be added here as they are created, dont forget to alter the filter above also
+# Additional includes to be added here as they are created, don't forget to alter the filter above also
 ##############################################################################
 # Postgres tools (backup, restore, interactive), shared recipes from DFE-Digital/github-actions, start
 # This stub file sets up the necessary environment and fetches the postgres-tools makefile from the specified repository and branch.

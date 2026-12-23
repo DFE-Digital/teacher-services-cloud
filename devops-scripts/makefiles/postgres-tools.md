@@ -2,7 +2,7 @@
 
 ## Updating and testing consumer repositories
 
-List consumer repositories in `update/repos.csv` with the header `repo,test_env`,
+List consumer repositories in `devops-scripts/updates/postgres-tools/repos.csv` with the header `repo,test_env`,
 followed by one repository folder name and test environment per row. Both scripts
 resolve repositories as siblings of this repository, or under `BASE_DIR` if set.
 
@@ -11,7 +11,7 @@ resolve repositories as siblings of this repository, or under `BASE_DIR` if set.
   column is ignored by the updater.
   Its summary is saved to a date-stamped `update-repos-*.txt` file next to the
   script and displayed in the terminal. Edit `REPORT_DIR` in
-  `devops-scripts/updates/postgres-tools/update-repos.sh` to change the folder; it is created if needed, and
+  `./devops-scripts/updates/postgres-tools/update-repos.sh` to change the folder; it is created if needed, and
   each run creates a separate report.
   Add `-p` to create a PR or update the branch's existing open PR, including
   when no new file changes are needed. The first line of `update/pull-request.md`
@@ -31,7 +31,7 @@ resolve repositories as siblings of this repository, or under `BASE_DIR` if set.
 The test script reports passed and failed repositories, continues after failures,
 and exits nonzero if any repository fails. It also saves the summary to a
 date-stamped `test-repos-*.txt` file next to the script and prints its path.
-Edit `REPORT_DIR` in `devops-scripts/updates/postgres-tools/test-repos.sh` to change the output folder; the
+Edit `REPORT_DIR` in `./devops-scripts/updates/postgres-tools/test-repos.sh` to change the output folder; the
 folder is created if needed. Each run creates a separate report.
 It invokes the consumer Makefile, so
 any prerequisites or side effects defined there will also run.
