@@ -38,10 +38,7 @@ if ($null -eq $policy) {
 }
 
 $rules = @($policy.CustomRule | Where-Object { $null -ne $_ })
-$ruleNamePattern = '^' + [regex]::Escape($RuleName) + '-\d+$'
-$managedRules = @($rules | Where-Object {
-    $_.Name -eq $RuleName -or $_.Name -match $ruleNamePattern
-})
+$ruleNamePattern = '^' + [regex]::Escape($RuleName) + '\d+$'
 $ruleCount = [math]::Ceiling($ranges.Count / 500)
 if ($RulePriority + $ruleCount - 1 -gt 1000) {
     throw "The $ruleCount generated rules exceed the available priority range starting at $RulePriority."
