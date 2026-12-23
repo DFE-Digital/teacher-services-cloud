@@ -1,0 +1,51 @@
+name: PostgreSQL - Restore
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        required: true
+        type: environment
+
+      backup-file:
+        description: Backup file to restore
+        required: true
+        type: string
+
+      destination-server:
+        description: Target PostgreSQL server for restore-custom (.postgres.database.azure.com can be omitted). Server must already exist.
+        required: false
+        type: string
+
+      destination-database:
+        description: Target PostgreSQL database name for restore-custom
+        required: false
+        type: string
+
+permissions:
+  id-token: write
+
+jobs:
+  restore:
+    name: PostgreSQL Restore
+    runs-on: ubuntu-latest
+    concurrency: backup_restore_action_${{ inputs.environment }}
+
+    environment:
+      name: ${{ inputs.environment }}
+
+    env:
+      DEPLOY_ENV: ${{ inputs.environment }}
+
+    steps:
+      - uses: DFE-Digital/github-actions/postgres-podbased-restore-backup@master
+        with:
+          azure-client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          azure-subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+          azure-tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          backup-file: ${{ inputs.backup-file }}
+          destination-database: ${{ inputs.destination-database }}
+          destination-server: ${{ inputs.destination-server }}
+          service: ${{ vars.TEAMS_MSG_SERVICE_NAME || github.repository }}
+          environment: ${{ env.DEPLOY_ENV }}
+          teams-webhook-url: ${{ secrets.TEAMS_WEBHOOK_URL }}

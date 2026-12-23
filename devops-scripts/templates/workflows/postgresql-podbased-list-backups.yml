@@ -1,0 +1,32 @@
+name: PostgreSQL - List Backups
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        required: true
+        type: environment
+
+permissions:
+  id-token: write
+
+jobs:
+  list-backups:
+    name: PostgreSQL List Backups
+    runs-on: ubuntu-latest
+
+    environment:
+      name: ${{ inputs.environment }}
+
+    env:
+      DEPLOY_ENV: ${{ inputs.environment }}
+
+    steps:
+      - uses: DFE-Digital/github-actions/postgres-podbased-list-backup@master
+        with:
+          azure-client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          azure-subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+          azure-tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          environment: ${{ env.DEPLOY_ENV }}
+          teams-webhook-url: ${{ secrets.TEAMS_WEBHOOK_URL }}
+          service: ${{ vars.TEAMS_MSG_SERVICE_NAME || github.repository }}

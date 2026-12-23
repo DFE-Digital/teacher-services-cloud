@@ -28,3 +28,5 @@ custom_domains/terraform/environment_domains/vendor/
 # Ignore csv and json files generated in Alerting scripts
 alerting/scripts/*.csv
 alerting/scripts/*.json
+
+devops-scripts/updates/postgres-tools/reports/
