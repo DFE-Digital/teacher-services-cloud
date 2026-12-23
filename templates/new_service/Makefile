@@ -5,6 +5,8 @@ SERVICE_NAME=#SERVICE_NAME#
 SERVICE_SHORT=#SERVICE_SHORT#
 DOCKER_REPOSITORY=#DOCKER_REPOSITORY#
 
+LOCK_PLATFORM_FLAGS=-platform=linux_amd64 -platform=darwin_amd64 -platform=darwin_arm64 -platform=windows_amd64
+
 help:
 	@grep -E '^[a-zA-Z\._\-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-30s\033[0m %s\n", $$1, $$2}'
 
@@ -41,7 +43,13 @@ terraform-init: composed-variables set-azure-account
 	rm -rf terraform/application/vendor/modules/aks
 	git -c advice.detachedHead=false clone --depth=1 --single-branch --branch ${TERRAFORM_MODULES_TAG} https://github.com/DFE-Digital/terraform-modules.git terraform/application/vendor/modules/aks
 
-	terraform -chdir=terraform/application init -upgrade -reconfigure \
+	if [ "${UPGRADE_TF_PROVIDERS}" = "yes" ]; then \
+		rm -f terraform/application/.terraform.lock.hcl && \
+		terraform -chdir=terraform/application get -update && \
+		terraform -chdir=terraform/application providers lock $(LOCK_PLATFORM_FLAGS); \
+	fi
+
+	terraform -chdir=terraform/application init -reconfigure -lockfile=readonly \
 		-backend-config=resource_group_name=${RESOURCE_GROUP_NAME} \
 		-backend-config=storage_account_name=${STORAGE_ACCOUNT_NAME} \
 		-backend-config=key=${ENVIRONMENT}_kubernetes.tfstate
@@ -103,7 +111,13 @@ domains-infra-init: domains composed-variables set-azure-account
 	rm -rf terraform/domains/infrastructure/vendor/modules/domains
 	git clone --depth=1 --single-branch --branch ${TERRAFORM_MODULES_TAG} https://github.com/DFE-Digital/terraform-modules.git terraform/domains/infrastructure/vendor/modules/domains
 
-	terraform -chdir=terraform/domains/infrastructure init -reconfigure -upgrade \
+	if [ "${UPGRADE_TF_PROVIDERS}" = "yes" ]; then \
+		rm -f terraform/domains/infrastructure/.terraform.lock.hcl && \
+		terraform -chdir=terraform/domains/infrastructure get -update && \
+		terraform -chdir=terraform/domains/infrastructure providers lock $(LOCK_PLATFORM_FLAGS); \
+	fi
+
+	terraform -chdir=terraform/domains/infrastructure init -reconfigure -lockfile=readonly \
 		-backend-config=resource_group_name=${RESOURCE_GROUP_NAME} \
 		-backend-config=storage_account_name=${STORAGE_ACCOUNT_NAME} \
 		-backend-config=key=domains_infrastructure.tfstate
@@ -118,7 +132,13 @@ domains-init: domains composed-variables set-azure-account
 	rm -rf terraform/domains/environment_domains/vendor/modules/domains
 	git clone --depth=1 --single-branch --branch ${TERRAFORM_MODULES_TAG} https://github.com/DFE-Digital/terraform-modules.git terraform/domains/environment_domains/vendor/modules/domains
 
-	terraform -chdir=terraform/domains/environment_domains init -upgrade -reconfigure \
+	if [ "${UPGRADE_TF_PROVIDERS}" = "yes" ]; then \
+		rm -f terraform/domains/environment_domains/.terraform.lock.hcl && \
+		terraform -chdir=terraform/domains/environment_domains get -update && \
+		terraform -chdir=terraform/domains/environment_domains providers lock $(LOCK_PLATFORM_FLAGS); \
+	fi
+
+	terraform -chdir=terraform/domains/environment_domains init -reconfigure -lockfile=readonly \
 		-backend-config=resource_group_name=${RESOURCE_GROUP_NAME} \
 		-backend-config=storage_account_name=${STORAGE_ACCOUNT_NAME} \
 		-backend-config=key=${ENVIRONMENT}.tfstate
