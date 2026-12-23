@@ -1,4 +1,4 @@
-# Postgres-tools Update
+# PostgreSQL Tools Update
 
 Update repos listed in repos.csv, `-s` squash commits for the given branch, `-p` create a pull request using the `pull-request.md` file.
 ```
@@ -7,7 +7,7 @@ Update repos listed in repos.csv, `-s` squash commits for the given branch, `-p`
 
 Test running `make <env> postgres-tools-action-inputs` for each repo, ensuring that 7 expected keys are returned and each has a value.
 ```
-./devops-scripts/updates/postgres-tools/ -b 3186-pod-backup-test -m "test list backups" -s
+./devops-scripts/updates/postgres-tools/test-repos.sh
 ```
 Summary reports of success and failures are written to the ./reports folder by default.
 
