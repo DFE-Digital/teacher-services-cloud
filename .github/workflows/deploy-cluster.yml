@@ -10,6 +10,10 @@ on:
       - 'scripts/**'
       - 'templates/**'
       - 'alerting/**'
+      - 'AGENTS.md'
+      - 'copilot/**'
+      - '.github/copilot/**'
+      - '.github/skills/**'
   pull_request:
     branches:
       - main
@@ -26,6 +30,10 @@ on:
       - 'templates/**'
       - 'alerting/**'
       - 'images/**'
+      - 'AGENTS.md'
+      - 'copilot/**'
+      - '.github/copilot/**'
+      - '.github/skills/**'
 
 jobs:
   validate-terraform:
