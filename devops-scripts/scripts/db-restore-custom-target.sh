@@ -41,17 +41,17 @@ kubectl exec \
     echo "Building destination connection string..."
 
     ORIGINAL_URL="$DATABASE_URL"
-    
+
     if [[ "$DESTINATION_SERVER" != *.postgres.database.azure.com ]]; then
         DESTINATION_SERVER="${DESTINATION_SERVER}.postgres.database.azure.com"
     fi
-    
+
     DESTINATION_URL=$(
         echo "$ORIGINAL_URL" | \
         sed -E \
             "s|@[^:/?]+(:[0-9]+)?/[^?]+|@${DESTINATION_SERVER}:5432/${DESTINATION_DATABASE}|"
     )
-    
+
     echo "Destination server: $DESTINATION_SERVER"
     echo "Destination database: $DESTINATION_DATABASE"
 

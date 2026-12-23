@@ -54,6 +54,7 @@ postgres-tools-fetch:
 aks_db_job_backup: aks_db_job_check_single_pod aks_db_job_prepare_backup aks_db_job_create_pod ## Back up the configured PostgreSQL database
 	@NAMESPACE="$(NAMESPACE)" \
 	DB_TOOLS_POD_NAME="$(DB_TOOLS_POD_NAME)" \
+	BACKUP_FILENAME="$(JOB_NAME).gz" \
 	CLEANUP_DB_TOOLS_POD=true \
 	bash "$(DEVOPS_TOOLS_SCRIPTS_DIR)/db-backup.sh"
 
@@ -119,7 +120,7 @@ aks_db_job_set_common_vars: get-cluster-credentials postgres-tools-fetch
 
 aks_db_job_prepare_backup: aks_db_job_set_common_vars
 	$(eval JOB_NAME=postgres-backup-$(TODAY))
-	$(eval BLOB_URL=https://$(STORAGE_ACCOUNT_NAME).blob.core.windows.net/$(CONTAINER_NAME)/$(JOB_NAME).sql)
+	$(eval BLOB_URL=https://$(STORAGE_ACCOUNT_NAME).blob.core.windows.net/$(CONTAINER_NAME)/$(JOB_NAME).gz)
 
 	@STORAGE_ACCOUNT_NAME="$(STORAGE_ACCOUNT_NAME)" \
 	CONTAINER_NAME="$(CONTAINER_NAME)" \

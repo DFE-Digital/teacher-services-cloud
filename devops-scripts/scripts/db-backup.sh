@@ -5,6 +5,7 @@ source "$(dirname "$0")/common.sh"
 
 required NAMESPACE
 required DB_TOOLS_POD_NAME
+required BACKUP_FILENAME
 
 cleanup_if_required() {
     local exit_code=$?
@@ -55,3 +56,7 @@ kubectl exec \
       ./pg_backup.gz \
       "$AZURE_STORAGE_SAS_URL"
   '
+
+if [[ -n "${GITHUB_OUTPUT:-}" ]]; then
+    printf 'backup_filename=%s\n' "$BACKUP_FILENAME" >> "$GITHUB_OUTPUT"
+fi
