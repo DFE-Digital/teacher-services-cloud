@@ -12,7 +12,7 @@ resource "helm_release" "airbyte" {
   ]
 
   # Tolerations are lists of maps, which are easier to pass as values than as set blocks
-  values = length(local.airbyte_tolerations) == 0 ? [] : [yamlencode(merge(
+  values = [yamlencode(merge(
     { global = { jobs = { kube = { tolerations = local.airbyte_tolerations } } } },
     {
       for component in [
