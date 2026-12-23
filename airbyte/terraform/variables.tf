@@ -27,6 +27,12 @@ variable "airbyte_version" {
   type    = string
 }
 
+variable "airbyte_node_pool" {
+  description = "Value of the teacherservices.cloud/node_pool label for the nodes Airbyte runs on. Any value other than applications also adds a toleration for the taint of the same name"
+  type        = string
+  default     = "applications"
+}
+
 variable "airbyte_namespaces" {
   description = "List of namespaces with Airbyte enabled"
   type        = list(string)
@@ -114,4 +120,11 @@ locals {
     for ns in var.airbyte_namespaces :
     ns => "${substr(split("-", ns)[0], 0, 6)}-${split("-", ns)[1]}"
   }
+
+  airbyte_tolerations = var.airbyte_node_pool == "applications" ? [] : [{
+    key      = "teacherservices.cloud/node_pool"
+    operator = "Equal"
+    value    = var.airbyte_node_pool
+    effect   = "NoSchedule"
+  }]
 }

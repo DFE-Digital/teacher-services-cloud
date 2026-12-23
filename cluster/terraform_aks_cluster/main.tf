@@ -102,6 +102,7 @@ resource "azurerm_kubernetes_cluster_node_pool" "node_pools" {
   vnet_subnet_id              = azurerm_subnet.aks-subnet.id
   zones                       = local.uk_south_availability_zones
   node_labels                 = try(each.value.node_labels, {})
+  node_taints                 = try(each.value.node_taints, [])
   temporary_name_for_rotation = "${each.key}temp"
 
   upgrade_settings {
@@ -170,7 +171,7 @@ resource "azurerm_kubernetes_cluster" "clone" {
 }
 
 resource "azurerm_kubernetes_cluster_node_pool" "node_pools_clone" {
-  for_each = var.clone_cluster ? var.node_pools : {}
+  for_each = { for name, pool in var.node_pools : name => pool if var.clone_cluster }
 
   name                  = "${each.key}clone"
   kubernetes_cluster_id = azurerm_kubernetes_cluster.clone[0].id
@@ -182,6 +183,7 @@ resource "azurerm_kubernetes_cluster_node_pool" "node_pools_clone" {
   vnet_subnet_id        = azurerm_subnet.aks-subnet-clone[0].id
   zones                 = local.uk_south_availability_zones
   node_labels           = try(each.value.node_labels, {})
+  node_taints           = try(each.value.node_taints, [])
 }
 
 resource "azurerm_public_ip" "egress-public-ip" {

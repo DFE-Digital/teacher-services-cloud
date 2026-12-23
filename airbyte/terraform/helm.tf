@@ -11,6 +11,24 @@ resource "helm_release" "airbyte" {
     kubernetes_secret.airbyte_db_secrets
   ]
 
+  # Tolerations are lists of maps, which are easier to pass as values than as set blocks
+  values = length(local.airbyte_tolerations) == 0 ? [] : [yamlencode(merge(
+    { global = { jobs = { kube = { tolerations = local.airbyte_tolerations } } } },
+    {
+      for component in [
+        "webapp",
+        "server",
+        "worker",
+        "workload-launcher",
+        "temporal",
+        "cron",
+        "connector-builder-server",
+        "workload-api-server",
+        "airbyte-bootloader"
+      ] : component => { tolerations = local.airbyte_tolerations }
+    }
+  ))]
+
   # The first part of the name with simple dots is the keys path in the values.yml file e.g. global.serviceAccountName.annotations
   # The last part is the final key e.g. azure\\.workload\\.identity/client-id
   # It may have double escaped dots if the key contains dots e.g. \\.
@@ -63,7 +81,7 @@ resource "helm_release" "airbyte" {
   }
   set {
     name  = "global.jobs.kube.nodeSelector.teacherservices\\.cloud/node_pool"
-    value = "applications"
+    value = var.airbyte_node_pool
     type  = "string"
   }
   set {
@@ -208,7 +226,7 @@ resource "helm_release" "airbyte" {
   }
   set {
     name  = "webapp.nodeSelector.teacherservices\\.cloud/node_pool"
-    value = "applications"
+    value = var.airbyte_node_pool
     type  = "string"
   }
   set {
@@ -248,7 +266,7 @@ resource "helm_release" "airbyte" {
   }
   set {
     name  = "server.nodeSelector.teacherservices\\.cloud/node_pool"
-    value = "applications"
+    value = var.airbyte_node_pool
     type  = "string"
   }
   set {
@@ -293,7 +311,7 @@ resource "helm_release" "airbyte" {
   }
   set {
     name  = "worker.nodeSelector.teacherservices\\.cloud/node_pool"
-    value = "applications"
+    value = var.airbyte_node_pool
     type  = "string"
   }
   set {
@@ -338,7 +356,7 @@ resource "helm_release" "airbyte" {
   }
   set {
     name  = "workload-launcher.nodeSelector.teacherservices\\.cloud/node_pool"
-    value = "applications"
+    value = var.airbyte_node_pool
     type  = "string"
   }
   set {
@@ -359,6 +377,22 @@ resource "helm_release" "airbyte" {
   set {
     name  = "workload-launcher.env_vars.JAVA_OPTS"
     value = "-XX:MaxRAMPercentage=60"
+    type  = "string"
+  }
+  # global.jobs.kube.nodeSelector only reaches sync pods. Check, discover and spec pods have their own setting in the launcher
+  set {
+    name  = "workload-launcher.env_vars.CHECK_JOB_KUBE_NODE_SELECTORS"
+    value = "teacherservices.cloud/node_pool=${var.airbyte_node_pool}"
+    type  = "string"
+  }
+  set {
+    name  = "workload-launcher.env_vars.DISCOVER_JOB_KUBE_NODE_SELECTORS"
+    value = "teacherservices.cloud/node_pool=${var.airbyte_node_pool}"
+    type  = "string"
+  }
+  set {
+    name  = "workload-launcher.env_vars.SPEC_JOB_KUBE_NODE_SELECTORS"
+    value = "teacherservices.cloud/node_pool=${var.airbyte_node_pool}"
     type  = "string"
   }
   set {
@@ -383,7 +417,7 @@ resource "helm_release" "airbyte" {
   }
   set {
     name  = "temporal.nodeSelector.teacherservices\\.cloud/node_pool"
-    value = "applications"
+    value = var.airbyte_node_pool
     type  = "string"
   }
   set {
@@ -423,7 +457,7 @@ resource "helm_release" "airbyte" {
   }
   set {
     name  = "cron.nodeSelector.teacherservices\\.cloud/node_pool"
-    value = "applications"
+    value = var.airbyte_node_pool
     type  = "string"
   }
   set {
@@ -463,7 +497,7 @@ resource "helm_release" "airbyte" {
   }
   set {
     name  = "connector-builder-server.nodeSelector.teacherservices\\.cloud/node_pool"
-    value = "applications"
+    value = var.airbyte_node_pool
     type  = "string"
   }
   set {
@@ -503,7 +537,7 @@ resource "helm_release" "airbyte" {
   }
   set {
     name  = "workload-api-server.nodeSelector.teacherservices\\.cloud/node_pool"
-    value = "applications"
+    value = var.airbyte_node_pool
     type  = "string"
   }
   set {
@@ -523,7 +557,7 @@ resource "helm_release" "airbyte" {
   }
   set {
     name  = "airbyte-bootloader.nodeSelector.teacherservices\\.cloud/node_pool"
-    value = "applications"
+    value = var.airbyte_node_pool
     type  = "string"
   }
   set {

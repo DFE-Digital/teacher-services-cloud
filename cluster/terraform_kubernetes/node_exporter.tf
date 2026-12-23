@@ -97,6 +97,11 @@ resource "kubernetes_daemonset" "node-exporter" {
           }
         }
 
+        toleration {
+          key      = "teacherservices.cloud/node_pool"
+          operator = "Exists"
+          effect   = "NoSchedule"
+        }
       }
     }
   }
