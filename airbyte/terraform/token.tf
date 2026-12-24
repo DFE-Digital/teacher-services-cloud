@@ -61,8 +61,18 @@ for_each = toset(var.airbyte_namespaces)
 
         service_account_name = "airbyte-admin"
         node_selector = {
-          "teacherservices.cloud/node_pool" = "applications"
+          "teacherservices.cloud/node_pool" = var.airbyte_node_pool
           "kubernetes.io/os"                = "linux"
+        }
+
+        dynamic "toleration" {
+          for_each = local.airbyte_tolerations
+          content {
+            key      = toleration.value.key
+            operator = toleration.value.operator
+            value    = toleration.value.value
+            effect   = toleration.value.effect
+          }
         }
 
         container {
